@@ -9,6 +9,20 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ScrollReset.tsx explicitly resets scroll to 0 on every navigation — but
+   the browser's scroll anchoring (on by default) fights that: it treats the
+   incoming page's layout shift (Nav disappearing, NavSpacer's padding
+   collapsing on /WORK/[slug]) as something to compensate for, and re-scrolls
+   to "preserve" the reading position right after ScrollReset's reset lands.
+   That tug-of-war is what read as the page visibly scrolling for the
+   duration of the page transition instead of snapping to the top. Since
+   scroll position here is already managed explicitly, anchoring has nothing
+   useful to do and only fights that management. */
+html,
+body {
+  overflow-anchor: none;
+}
+
 /* Lightbox image crossfade — see GalleryContext.tsx. */
 @keyframes lightbox-fade-in {
   from { opacity: 0; }
@@ -95,6 +109,81 @@ body {
   initial-value: 100%;
 }
 
+/* The browser's default view-transition behavior animates each named
+   group's position/size, interpolating from its old bounding box to its
+   new one — on top of whatever old/new pseudo-element animation runs
+   inside it. "page"'s box used to move vertically between routes that
+   hide/show Nav, so without this the whole snapshot slid up/down by Nav's
+   height on every entry/exit of a project page, on top of the wipe below.
+   Disabling the group's own animation (the same fix the Next.js docs use to
+   keep a fixed header still during a view transition) makes it snap
+   straight to its new position instead — now mostly moot since
+   PageTransition.tsx keeps that box's position constant across routes, but
+   still correct to leave off. */
+::view-transition-group(page) {
+  animation: none;
+}
+
+/* ::view-transition-old/new render in the browser's top layer, ABOVE the
+   entire normal document — including Nav, a plain `position: fixed`
+   element with nothing special about its stacking context. Without a name
+   of its own, Nav just sits in normal document flow beneath that overlay,
+   so it was already visible/opaque again well before the ~1400ms wipe (see
+   page-wipe-away below) had visually swept over its screen position —
+   users read that as Nav itself "taking a second to load in" navigating
+   back from a project page, when the delay was really it being hidden
+   behind an animation it had nothing to do with. Naming it (see Nav.tsx's
+   viewTransitionName) pulls it into its own top-layer group so it's no
+   longer at the mercy of "page"'s stacking.
+
+   The first fix here just pinned that group above "page" with a static
+   z-index and no animation — Nav popped in instantly instead. That traded
+   one bug for its mirror image: navigating back, Nav now appeared the
+   moment the click landed, floating on top of the still-visible outgoing
+   project page for the ~1400ms the wipe hadn't reached it yet.
+
+   What Nav actually needs is to wipe in/out in lockstep with the content
+   beside it, not sit permanently above it. --wipe-x below is @property'd
+   with inherits: false, so it can't be shared across groups directly — but
+   both nav's masks and page's old mask run the exact same page-wipe-away
+   keyframes for the exact same 1400ms, starting on the same tick (every
+   view-transition pseudo-element's animation starts together), so their
+   independent --wipe-x instances stay in lockstep regardless. Nav's new
+   mask is the mirror image of page's old mask (transparent, then black,
+   at the same threshold) rather than a copy of it: it should only turn
+   opaque where the content underneath has already been wiped clear, i.e.
+   exactly where page's old snapshot has already gone transparent. */
+::view-transition-group(nav) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(nav) {
+  z-index: 1;
+  --wipe-x: 100%;
+  mask-image: linear-gradient(
+    to right,
+    black 0,
+    black calc(var(--wipe-x) - 48px),
+    transparent var(--wipe-x)
+  );
+  animation: page-wipe-away 1400ms linear forwards;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(nav) {
+  z-index: 0;
+  --wipe-x: 100%;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(var(--wipe-x) - 48px),
+    black var(--wipe-x)
+  );
+  animation: page-wipe-away 1400ms linear forwards;
+  mix-blend-mode: normal;
+}
+
 ::view-transition-old(page) {
   z-index: 1;
   --wipe-x: 100%;
@@ -125,7 +214,9 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(page),
-  ::view-transition-new(page) {
+  ::view-transition-new(page),
+  ::view-transition-old(nav),
+  ::view-transition-new(nav) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
@@ -147,6 +238,14 @@ body {
 
 .ticker-track {
   animation: ticker 15s linear infinite;
+}
+
+/* Force every field in the ticker (title, role, time, team/stack) to the
+   same face — explicit rather than relying on inheritance from body, so a
+   future body font change can't silently split the ticker across fonts. */
+.ticker-track,
+.ticker-track * {
+  font-family: "Arial Narrow", Arial, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

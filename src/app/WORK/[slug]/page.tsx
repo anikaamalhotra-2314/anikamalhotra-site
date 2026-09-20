@@ -25,16 +25,10 @@ export default async function ProjectPage(props: PageProps<"/WORK/[slug]">) {
       aria-hidden={key > 0}
       className="flex items-center gap-12 pr-24 shrink-0"
     >
-      <span className="lowercase">{project.title.toLowerCase()}</span>
-      {project.role && (
-        <span className="lowercase text-black/70">{project.role}</span>
-      )}
-      {project.time && <span className="text-black/70">{project.time}</span>}
-      {extra && (
-        <span className="text-xs uppercase tracking-[0.2em] opacity-40">
-          {extra}
-        </span>
-      )}
+      <span>{project.title}</span>
+      {project.role && <span>{project.role}</span>}
+      {project.time && <span>{project.time}</span>}
+      {extra && <span>{extra}</span>}
     </span>
   );
 
@@ -44,19 +38,35 @@ export default async function ProjectPage(props: PageProps<"/WORK/[slug]">) {
         <Link
           href="/WORK"
           aria-label="Back to work"
+          scroll={false}
           className="shrink-0 text-xl leading-none hover:opacity-60"
         >
           ←
         </Link>
         {/* overflow-hidden is the mask; the inner track is 6x as wide as it
             needs to be (6 copies of the same content) and slides left by
-            exactly 1/6 of its own width on a loop — see .ticker-track. */}
+            exactly 1/6 of its own width on a loop — see .ticker-track.
+            Desktop only: a phone-width viewport gives the strip too little
+            room for a scrolling line to be readable (you'd catch a few
+            characters at a time instead of reading it), so this is hidden
+            on mobile in favor of the plain wrapped block below. The div
+            keeps flex-1 at every width, though, so it still pushes the
+            index to the right on mobile even with nothing visible inside. */}
         <div className="min-w-0 flex-1 overflow-hidden">
-          <div className="ticker-track flex w-max whitespace-nowrap">
+          <div className="ticker-track hidden md:flex w-max whitespace-nowrap">
             {Array.from({ length: 6 }, (_, i) => tickerContent(i))}
           </div>
         </div>
         <span className="shrink-0">[{index}]</span>
+      </div>
+
+      {/* Mobile stand-in for the ticker: same fields, same styling, just
+          static and wrapped across lines instead of scrolling. */}
+      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-6 pt-3 md:hidden">
+        <span>{project.title}</span>
+        {project.role && <span>{project.role}</span>}
+        {project.time && <span>{project.time}</span>}
+        {extra && <span>{extra}</span>}
       </div>
 
       <hr className="mx-6 md:mx-10 mt-6 mb-10 border-black/10" />

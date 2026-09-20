@@ -73,7 +73,7 @@ const PROJECT_AT_INDEX: Record<number, GridProject> = {
 
 export default function ProjectsSection() {
   return (
-    <section className="relative min-h-screen flex flex-col items-center pt-10">
+    <section className="relative min-h-screen flex flex-col items-center pt-4">
       <div className="w-full flex flex-col lg:flex-row gap-0 px-6 md:px-10 pb-16">
         {/* The grid: mostly decorative "00" cells, with the real projects'
             number + icon standing in for a handful of them. Extra left
@@ -97,6 +97,13 @@ export default function ProjectsSection() {
               <Link
                 key={i}
                 href={`/WORK/${project.id}`}
+                // scroll={false}: Next's built-in scroll-into-view targets
+                // `html`, but this site scrolls via `body` (see layout.tsx) —
+                // ScrollReset.tsx already resets scroll on every navigation,
+                // so Next's own correction just fights it and causes a
+                // visible few-pixel scroll glitch on entering/leaving a
+                // project page (Nav hiding/showing changes content height).
+                scroll={false}
                 // p-2 for a bigger hover/hit target, cancelled by -m-2 so the
                 // number still lines up with the padding-less "00" cells.
                 className="flex flex-col items-start gap-2 text-black -m-2 p-2 rounded-lg transition hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40"
@@ -125,6 +132,7 @@ export default function ProjectsSection() {
             <li key={project.id}>
               <Link
                 href={`/WORK/${project.id}`}
+                scroll={false}
                 className="flex gap-3 text-left hover:opacity-60"
               >
                 <span className="text-black shrink-0">

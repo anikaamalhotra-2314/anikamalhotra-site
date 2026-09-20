@@ -75,25 +75,41 @@ export default function Nav() {
     <nav
       ref={navRef}
       className="fixed top-0 left-0 z-50 w-full px-6 md:px-10 text-base md:text-[1.2rem] pointer-events-none"
+      // Named so it gets its own view-transition group instead of being
+      // painted as part of the normal document — see the ::view-transition-
+      // group(nav) rules in globals.css for why that's necessary.
+      style={{ viewTransitionName: "nav" }}
     >
-      {/* items-start, not items-center: work/art stack two lines tall, and
-          the title should align with the top of that stack, not its
-          vertical middle — matching how this looked when the stack was
-          absolutely positioned instead of a real flex item (see below).
+      {/* Mobile is one compact row — name left, links inline right, vertically
+          centered — instead of squeezing in the desktop layout below at a
+          smaller size. That layout stacks work/art/resume three lines tall,
+          which at mobile widths pushed the whole nav (and everything under
+          it, via --nav-h) down by a wasteful chunk of a short screen just to
+          hold three words that read just as well side by side.
 
-          The left-hand spacer is invisible but NOT absolutely positioned —
-          it's a real (if invisible) flex item, matching the work/art
-          column's own width, so justify-between centers the title against
-          the visible content rather than the full nav width. That's also
-          what fixes a real bug: the work/art column used to be positioned
-          absolutely, which pulled it out of flow entirely, so nav's own
-          box was only ever as tall as the single-line title — two lines
-          shorter than the stack actually rendered. Scrolled content showed
-          through in that gap, under the stack's second line ("art") but
-          outside nav's own background. Making the stack a normal flex item
-          instead means its height is now what actually sizes nav. */}
-      <div className="flex items-start justify-between gap-4">
-        <div aria-hidden="true" className="invisible flex flex-col items-end gap-2">
+          md:items-start, not items-center: at that breakpoint work/art/
+          resume stack two lines tall, and the title should align with the
+          top of that stack, not its vertical middle — matching how this
+          looked when the stack was absolutely positioned instead of a real
+          flex item (see below).
+
+          The left-hand spacer (md-only — mobile has nothing to center
+          against) is invisible but NOT absolutely positioned — it's a real
+          (if invisible) flex item, matching the work/art column's own
+          width, so justify-between centers the title against the visible
+          content rather than the full nav width. That's also what fixes a
+          real bug: the work/art column used to be positioned absolutely,
+          which pulled it out of flow entirely, so nav's own box was only
+          ever as tall as the single-line title — two lines shorter than the
+          stack actually rendered. Scrolled content showed through in that
+          gap, under the stack's second line ("art") but outside nav's own
+          background. Making the stack a normal flex item instead means its
+          height is now what actually sizes nav. */}
+      <div className="flex items-center justify-between gap-4 py-4 md:items-start md:py-0">
+        <div
+          aria-hidden="true"
+          className="hidden md:flex invisible flex-col items-end gap-2"
+        >
           <span className={linkClass}>work</span>
           <span className={linkClass}>art</span>
           <span className={linkClass}>resume</span>
@@ -101,19 +117,22 @@ export default function Nav() {
         <Link
           href="/#HOME"
           onClick={goToSection("HOME")}
-          className={`${linkClass} mt-1.5 pointer-events-auto`}
+          className={`${linkClass} md:mt-4 pointer-events-auto`}
         >
           Anika Malhotra
         </Link>
-        <div className="flex flex-col items-end gap-0.5">
-          <Link href="/WORK" className={`${linkClass} mt-3 pointer-events-auto`}>
+        <div className="flex flex-row items-center gap-4 md:flex-col md:items-end md:gap-0.5">
+          <Link
+            href="/WORK"
+            className={`${linkClass} md:mt-3 pointer-events-auto`}
+          >
             work
           </Link>
           <Link href="/ART" className={`${linkClass} pointer-events-auto`}>
             art
           </Link>
           <a
-            href="/Anika_Malhotra_Resume.pdf"
+            href="/Anika_Malhotra_Resume (1).pdf"
             target="_blank"
             rel="noreferrer"
             className={`${linkClass} pointer-events-auto`}
