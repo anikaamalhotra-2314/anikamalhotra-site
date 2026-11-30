@@ -27,6 +27,7 @@ type Card = { from: string; to: string; zoom?: number };
 
 const CARDS: Record<string, Card> = {
   "listening-hours": { from: "rgb(203 205 232 / 0.8)", to: "rgb(232 222 240 / 0.7)" },
+  pillbox: { from: "rgb(236 206 176 / 0.8)", to: "rgb(246 230 208 / 0.7)" },
   "mongodb-docs": { from: "rgb(190 214 176 / 0.8)", to: "rgb(224 234 208 / 0.7)" },
   vino: { from: "rgb(216 178 184 / 0.8)", to: "rgb(238 218 216 / 0.7)" },
   "personal-website": { from: "rgb(246 200 184 / 0.8)", to: "rgb(250 228 214 / 0.7)", zoom: 1.7 },

@@ -63,17 +63,38 @@ const components: MDXComponents = {
   ),
   // Captioned screenshot: bold title, hairline, then the image (still
   // click-to-enlarge). On its own a <Figure> spans the column; wrap two or
-  // more in <Figures> to set them side by side.
-  Figure: ({ title, src, alt }: { title: string; src: string; alt?: string }) => (
+  // more in <Figures> to set them side by side. For phone screenshots, put
+  // `portrait` on both.
+  Figure: ({
+    title,
+    src,
+    alt,
+    portrait,
+  }: {
+    title: string;
+    src: string;
+    alt?: string;
+    portrait?: boolean;
+  }) => (
     <figure className="min-w-0">
       <figcaption className="mb-2 border-b border-black/10 pb-2 font-bold">
         {title}
       </figcaption>
-      <ExpandableImage src={src} alt={alt ?? title} />
+      <ExpandableImage src={src} alt={alt ?? title} portrait={portrait} />
     </figure>
   ),
-  Figures: ({ children }: { children?: React.ReactNode }) => (
-    <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2">
+  Figures: ({
+    children,
+    portrait,
+  }: {
+    children?: React.ReactNode;
+    portrait?: boolean;
+  }) => (
+    <div
+      className={`grid gap-x-3 gap-y-6 ${
+        portrait ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1 sm:grid-cols-2"
+      }`}
+    >
       {children}
     </div>
   ),

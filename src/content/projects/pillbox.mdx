@@ -1,0 +1,77 @@
+export const metadata = {
+  title: "pillbox",
+  order: 2,
+  role: "Designer & Developer",
+  stack: "React Native, Expo, TypeScript, Zustand, Jest, Figma",
+  time: "September 2026 – Present",
+  summary: "Designing and building a medication tracker that turns taking your doses on time into a pixel-art home.",
+};
+
+<Intro>
+
+pillbox is a medication tracker built for web and iOS. You add your medications, check
+off each dose as you take it, and earn coins for every dose taken on time. Those
+coins buy rooms and furniture for a pixel-art home that grows with your routine.
+
+I designed the interface in Figma, then built it in React Native and Expo, so
+one TypeScript codebase can ship to both the web and iOS. I'm building it
+AI-first with Claude Code, and keeping a log of which decisions were mine, which
+were the AI's, and where the AI got it wrong.
+
+<Figures portrait>
+<Figure portrait title="Today" src="/pillbox-today.png" alt="pillbox Today screen with a week strip and the day's doses" />
+<Figure portrait title="Home" src="/pillbox-home.png" alt="pillbox pixel-art home with furnished rooms" />
+<Figure portrait title="Decorate" src="/pillbox-room.png" alt="pillbox living room editor with furniture and wall paint" />
+<Figure portrait title="Cabinet" src="/pillbox-cabinet.png" alt="pillbox Medicine Cabinet listing medications" />
+</Figures>
+
+</Intro>
+
+<Details>
+
+<Section open title="Tracking doses">
+
+A dose is never just taken or not taken. Each card moves through upcoming, due,
+overdue, missed, taken, and skipped, and doses on future days stay locked.
+Every medication has its own grace window, 30 minutes by default, because some
+need stricter timing than others.
+
+Doses are calculated from each medication's schedule rather than saved. Only
+what you did about a dose, and when you logged it, gets stored, so late doses
+show up as late. Taken doses sink to the bottom of the day to keep what's next
+at the top.
+
+</Section>
+
+<Section title="The pixel-art home">
+
+Each on-time dose earns five coins to spend in the shop. The home grows from the
+ground floor up, across three floors and nine rooms, and you can move, repaint,
+flip, or put away furniture and repaint the walls.
+
+Coins are kept as a ledger keyed by dose instead of a running total, so
+unchecking a dose takes back exactly the coins it earned. Editing a schedule
+later never costs you any.
+
+</Section>
+
+<Section title="Reminders">
+
+Repeating notifications can't skip a single day, so a dose you took early would
+still ring. Instead, the iOS version plans a one-time reminder for every unlogged dose
+over the next 14 days, compares that plan with what iOS has pending, and changes
+only the difference. iOS keeps at most 64 pending notifications per app, so the
+soonest 64 win. The planning logic is unit-tested; testing on a device is next.
+
+</Section>
+
+<Section title="Engineering">
+
+- The rules for schedules, dose status, coins, and reminders are plain TypeScript with no React, covered by unit tests. The full suite has 256 tests.
+- Data stays on the device. Saved data is validated when it loads, and anything invalid is backed up rather than silently lost.
+- Colors, type, and spacing come from design tokens drawn from my Figma file, with a script that checks color contrast.
+- Interactive elements are labeled for screen readers, work with a keyboard on web, and animations respect reduced motion.
+
+</Section>
+
+</Details>

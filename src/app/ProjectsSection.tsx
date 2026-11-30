@@ -8,7 +8,7 @@ type GridProject = {
   description: string;
 };
 
-// The 7 real projects, in display order. Index within GRID_SIZE below is
+// The 8 real projects, in display order. Index within GRID_SIZE below is
 // what actually places each one among the "00" filler cells — see PROJECTS.
 // `id` doubles as the slug of its /WORK/[slug] page (see src/content/projects).
 export const GRID_PROJECTS: GridProject[] = [
@@ -20,50 +20,57 @@ export const GRID_PROJECTS: GridProject[] = [
       "building a live listening party platform for artists and fans. main tech: java, spring boot, mongodb, websocket/stomp, react, typescript.",
   },
   {
-    id: "mongodb-docs",
+    id: "pillbox",
     number: "02",
+    icon: { src: "/pill-icon.png", alt: "pixel-art pill" },
+    description:
+      "designing and building a medication tracker that turns taking your doses on time into a pixel-art home.",
+  },
+  {
+    id: "mongodb-docs",
+    number: "03",
     icon: { src: "/leaf-Photoroom.png", alt: "leaf" },
     description:
       "building ai-powered tools, writing code examples, and leading docs creation at mongodb. main tech: typescript, python, rst/mdx, git/github.",
   },
   {
     id: "vino",
-    number: "03",
+    number: "04",
     icon: { src: "/wine-glass-Photoroom.png", alt: "red wine glass", size: 72 },
     description:
       "designing and building a site for an accessible guide to wine for beginners.",
   },
   {
     id: "personal-website",
-    number: "04",
+    number: "05",
     icon: { src: "/person-website-icon-Photoroom.png", alt: "personal website" },
     description:
       "combining my personal design style and my love for web development to build this site.",
   },
   {
     id: "omakase-nyc",
-    number: "05",
+    number: "06",
     icon: { src: "/omakase.png", alt: "fish", size: 72 },
     description:
       "designing and implementing a website to track and share the best omakase restaurants in nyc.",
   },
   {
     id: "tw-internship",
-    number: "06",
+    number: "07",
     icon: { src: "/docs-icon-Photoroom.png", alt: "docs icon" },
     description:
       "writing and testing react native code samples for the realm database sdk docs.",
   },
   {
     id: "ncr",
-    number: "07",
+    number: "08",
     icon: { src: "/ncr.png", alt: "100 dollar bill", size: 72 },
     description:
       "building microapplications with react and external apis. creating a dashboard for api usage metrics to improve developer portal experience.",
   },
 ];
 
-// A 5-wide, 5-row grid of "00" filler cells with the 7 real projects
+// A 5-wide, 5-row grid of "00" filler cells with the 8 real projects
 // scattered through it (indices below), evoking a spreadsheet that's mostly
 // empty rows with a few filled in — plain grid-auto-flow, so it reflows
 // sanely at any column count instead of needing per-breakpoint coordinates.
@@ -77,6 +84,7 @@ const PROJECT_AT_INDEX: Record<number, GridProject> = {
   15: GRID_PROJECTS[4],
   18: GRID_PROJECTS[5],
   21: GRID_PROJECTS[6],
+  23: GRID_PROJECTS[7],
 };
 
 export default function ProjectsSection() {
@@ -132,7 +140,7 @@ export default function ProjectsSection() {
           })}
         </div>
 
-        {/* The list: same 7 projects, described in full — lowercase to match
+        {/* The list: same 8 projects, described in full — lowercase to match
             the grid's own "00"/number styling rather than the Title Case
             headings each project's own page uses. */}
         <ol className="flex flex-col gap-8 w-full lg:w-[20rem] shrink-0 mt-10 lg:-ml-10 text-sm lowercase">

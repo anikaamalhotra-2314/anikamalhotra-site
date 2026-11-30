@@ -120,7 +120,7 @@ body {
 
 /* Placed every frame by ProjectScene.tsx. */
 .card-slot {
-  width: clamp(5.5rem, 10.5vw, 13rem);
+  width: clamp(4.9rem, 9.2vw, 11.5rem);
   aspect-ratio: 4 / 5;
   visibility: hidden;
   will-change: transform;

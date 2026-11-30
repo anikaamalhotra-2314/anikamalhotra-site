@@ -6,13 +6,21 @@ import { useGalleryOpen } from "./GalleryContext";
 // A project screenshot that opens the shared lightbox (see GalleryContext)
 // instead of managing its own modal, so images in the same project can be
 // browsed with prev/next instead of each acting like an isolated popup.
-export default function ExpandableImage(props: ImageProps) {
+// `portrait` fits phone screenshots instead of the usual 16:9.
+export default function ExpandableImage({
+  portrait,
+  ...props
+}: ImageProps & { portrait?: boolean }) {
   const openFrom = useGalleryOpen();
   const src = typeof props.src === "string" ? props.src : "";
   const alt = typeof props.alt === "string" ? props.alt : "";
 
   return (
-    <span className="project-image group relative block w-full aspect-video overflow-hidden rounded-lg">
+    <span
+      className={`project-image group relative block w-full overflow-hidden rounded-lg ${
+        portrait ? "aspect-[393/852]" : "aspect-video"
+      }`}
+    >
       <Image
         fill
         sizes="(min-width: 768px) 700px, 100vw"

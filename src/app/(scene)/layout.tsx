@@ -27,15 +27,18 @@ export default async function SceneLayout({
     >
       {/* This layer ignores the pointer (see ProjectScene.tsx) so the icons
           under it can be reached; text and links opt back in. */}
-      <p className="pointer-events-auto mt-14 max-w-[19rem] text-[0.9rem] font-normal leading-[1.15] md:my-auto">
-        I am an engineer in NYC. I build apps and design interfaces. I like
-        learning new technologies and crafting thoughtful microinteractions. At
-        MongoDB, I engineer AI agent tooling and automations for our
-        documentation team. I graduated from Barnard College of Columbia
-        University with a degree in Computer Science.
-      </p>
+      {/* SelectedWorks is placed against this row, level with the bio. */}
+      <div className="relative mt-14 md:my-auto">
+        <p className="pointer-events-auto max-w-[19rem] text-[0.9rem] font-normal leading-[1.15]">
+          I am an engineer in NYC. I build apps and design interfaces. I like
+          learning new technologies and crafting thoughtful microinteractions. At
+          MongoDB, I engineer AI agent tooling and automations for our
+          documentation team. I graduated from Barnard College of Columbia
+          University with a degree in Computer Science.
+        </p>
 
-      <SelectedWorks />
+        <SelectedWorks />
+      </div>
 
       <h1 className="outline-text mt-auto pt-16 md:mt-0 text-[14vw] font-normal leading-none md:ml-5 md:pt-0 md:text-[8.8vw]">
         Anika Malhotra
