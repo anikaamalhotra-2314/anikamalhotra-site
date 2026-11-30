@@ -112,15 +112,9 @@ body {
   filter: blur(calc((1 - var(--reveal)) * 9px));
 }
 
-/* On HOME the line fades out behind Selected Works, in the top right. */
 @media (min-width: 768px) {
   .card-line {
     opacity: calc(0.55 + 0.45 * var(--reveal));
-    mask-image: radial-gradient(
-      ellipse 62% 85% at 85% 8%,
-      rgb(0 0 0 / var(--reveal)) 62%,
-      black 100%
-    );
   }
 }
 
