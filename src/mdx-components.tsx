@@ -1,5 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { ImageProps } from "next/image";
+import DemoVideo from "./app/DemoVideo";
 import ExpandableImage from "./app/ExpandableImage";
 
 // Global styling for markdown rendered from .mdx files. Editing these classes
@@ -64,23 +65,30 @@ const components: MDXComponents = {
   // Captioned screenshot: bold title, hairline, then the image (still
   // click-to-enlarge). On its own a <Figure> spans the column; wrap two or
   // more in <Figures> to set them side by side. For phone screenshots, put
-  // `portrait` on both.
+  // `portrait` on both. An .mp4 src autoplays and loops; give it `aspect` if it
+  // isn't 16:9.
   Figure: ({
     title,
     src,
     alt,
     portrait,
+    aspect,
   }: {
     title: string;
     src: string;
     alt?: string;
     portrait?: boolean;
+    aspect?: string;
   }) => (
     <figure className="min-w-0">
       <figcaption className="mb-2 border-b border-black/10 pb-2 font-bold">
         {title}
       </figcaption>
-      <ExpandableImage src={src} alt={alt ?? title} portrait={portrait} />
+      {src.endsWith(".mp4") ? (
+        <DemoVideo src={src} alt={alt ?? title} aspect={aspect} />
+      ) : (
+        <ExpandableImage src={src} alt={alt ?? title} portrait={portrait} />
+      )}
     </figure>
   ),
   Figures: ({

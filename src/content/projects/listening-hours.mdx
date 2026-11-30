@@ -7,12 +7,14 @@ export const metadata = {
   summary: "Building a live listening party platform for artists and fans.",
 };
 
-<Intro>
-
 LISTENINGHOURS  is a live music listening platform for artists and fans to host 
 listening parties for new album releases or curated setlists. Hosts can stream 
 music through Spotify, live video, and live audio commentary to listeners to 
 create a holistic live music listening experience. 
+
+<Figure title="Listener room, reactions & chat" src="/demos/lh-listener-room.mp4" />
+
+<Intro>
 
 LISTENINGHOURS came both from my nostalgia for the college radio show I hosted 
 with my best friend and from my hope to bring back some reverence for listening 
@@ -38,7 +40,7 @@ OAuth flow runs through a service that holds the client secret server side, whic
 ensures the the users Spotify credentials + access/refresh tokens are kept out of 
 the browser and only exist on their session. 
 
-<Figure title="Host Spotify OAuth flow" src="/lh-host.gif" />
+<Figure title="Host Spotify OAuth flow" src="/demos/lh-host.mp4" />
 
 The app then brings them to the room creation page. To create a listening party, 
 the host fills out a 3-step form with room details, the tracklist, room access, 
@@ -52,7 +54,7 @@ the chat sidebar shows.
 Once the host creates the room, they get access to a link that they they can share 
 with listeners. 
 
-<Figure title="Host room creation flow" src="/lh-host-room.gif" />
+<Figure title="Host room creation flow" src="/demos/lh-host-room.mp4" />
 
 If a user is a listener, they are prompted with a text box to paste a room link or 
 code into. Listeners can also join a room directly through the room link shared 
@@ -63,7 +65,7 @@ invite page displays a waiting room with a countdown, spots left, and the trackl
 (which can be hidden, if the host wants). Otherwise, listeners are taken directly 
 to the listening  party and can start listening to the host’s tracks. 
 
-{/* TODO: listener room join flow, countdown waiting room */}
+<Figure title="Listener join flow & countdown waiting room" src="/demos/lh-listener-join.mp4" />
 
 In the room, the host controls the playback and track order, can skip ahead, pause, 
 or rewind the current track, and can stream both video and audio to give commentary 
@@ -77,7 +79,7 @@ linking back out to Spotify. After a room ends, the link stays active for around
 for a day before cleanup deletes them. This ensures that an old invite link will 
 still resolve to something true instead of a plain 404.
 
-{/* TODO: listener recap page */}
+<Figure title="Listener recap page" src="/demos/lh-listener-recap.mp4" />
 
 </Section>
 

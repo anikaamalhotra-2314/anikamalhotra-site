@@ -1,17 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getProjects } from "@/lib/projects";
+import HoverClip from "./HoverClip";
 
-// `id` is the project's /WORK/[slug]; its title comes from that .mdx file. Hovering shows the first image, then
-// crossfades to the second.
+// `id` is the project's /WORK/[slug]; its title comes from that .mdx file. Hovering plays `clip`.
 const SELECTED = [
-  { id: "listening-hours", images: ["/lh-thumb.png", "/lh-thumb-2.png"] },
+  { id: "listening-hours", clip: "/demos/hover-listening-hours.mp4" },
   {
     id: "pillbox",
-    images: ["/pillbox-home.png", "/pillbox-today.png"],
-    portrait: true, // phone screenshots
+    clip: "/demos/hover-pillbox.mp4",
+    portrait: true, // phone recording
   },
-  { id: "vino", images: ["/vino-home-page.png", "/vino-color.png"] },
+  { id: "vino", clip: "/demos/hover-vino.mp4" },
 ];
 
 // On wide screens this spans the bio's height beside it (see (scene)/layout.tsx)
@@ -51,24 +50,11 @@ export default async function SelectedWorks() {
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {/* Hover only, beside the list (it's positioned against the
-                    <ol>). Fades in, then crossfades to the second image. */}
+                    <ol>). Fades in and plays. */}
                 <span className={`pointer-events-none absolute right-full top-1/2 mr-6 hidden -translate-y-1/2 overflow-hidden rounded-md border border-black/15 opacity-0 transition-opacity duration-500 ease-in-out group-hover/row:opacity-100 group-focus-visible/row:opacity-100 md:block ${
                     work.portrait ? "aspect-[393/852] w-[9vw]" : "aspect-video w-[18vw]"
                   }`}>
-                  {work.images.map((src, n) => (
-                    <Image
-                      key={src}
-                      src={src}
-                      alt=""
-                      fill
-                      sizes="18vw"
-                      className={`object-cover object-top ${
-                        n === 0
-                          ? ""
-                          : "opacity-0 transition-opacity duration-700 ease-in-out group-hover/row:opacity-100 group-hover/row:delay-900 group-focus-visible/row:opacity-100 group-focus-visible/row:delay-900"
-                      }`}
-                    />
-                  ))}
+                  <HoverClip src={work.clip} />
                 </span>
               </Link>
             </li>

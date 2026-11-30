@@ -152,14 +152,30 @@ function Lightbox({
           aspect ratio, which varies per screenshot, so there's no sane fixed
           width/height (or fill parent) to hand next/image here. Keying by
           src restarts the fade-in animation each time the image changes. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        key={current.src}
-        src={current.src}
-        alt={current.alt}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] max-w-[90vw] cursor-default rounded object-contain animate-[lightbox-fade-in_200ms_ease-out]"
-      />
+      {current.src.endsWith(".mp4") ? (
+        <video
+          key={current.src}
+          src={current.src}
+          poster={current.src.replace(/\.mp4$/, ".jpg")}
+          aria-label={current.alt}
+          onClick={(e) => e.stopPropagation()}
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls
+          className="max-h-[85vh] max-w-[90vw] cursor-default rounded animate-[lightbox-fade-in_200ms_ease-out]"
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={current.src}
+          src={current.src}
+          alt={current.alt}
+          onClick={(e) => e.stopPropagation()}
+          className="max-h-[85vh] max-w-[90vw] cursor-default rounded object-contain animate-[lightbox-fade-in_200ms_ease-out]"
+        />
+      )}
 
       {hasMultiple && (
         <button
