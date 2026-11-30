@@ -1,0 +1,45 @@
+import { getProjects, stackTags } from "@/lib/projects";
+import { GRID_PROJECTS } from "../ProjectsSection";
+import ProjectScene from "../ProjectScene";
+import SelectedWorks from "../SelectedWorks";
+
+// HOME (/) and Projects (/WORK) are two ends of one scroll, so they share this
+// layout and it stays mounted between them. Their page.tsx files render
+// nothing of their own — see ProjectScene.tsx.
+export default async function SceneLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const projects = await getProjects();
+  const bySlug = new Map(projects.map((p) => [p.slug, p]));
+
+  return (
+    <ProjectScene
+      items={GRID_PROJECTS.map((p) => ({
+        id: p.id,
+        icon: p.icon.src,
+        title: bySlug.get(p.id)?.title ?? p.id,
+        date: bySlug.get(p.id)?.time ?? "",
+        summary: bySlug.get(p.id)?.summary ?? "",
+        tools: stackTags(bySlug.get(p.id)?.stack),
+      }))}
+    >
+      {/* This layer ignores the pointer (see ProjectScene.tsx) so the icons
+          under it can be reached; text and links opt back in. */}
+      <p className="pointer-events-auto mt-14 max-w-[21rem] text-base font-normal leading-[1.15] md:my-auto">
+        I am an engineer and writer in NYC. I build apps and design interfaces.
+        I like learning new technologies. I engineer AI tooling for writers and
+        craft documentation at MongoDB. I graduated from Barnard College of
+        Columbia University in Computer Science.
+      </p>
+
+      <SelectedWorks />
+
+      <h1 className="outline-text mt-auto pt-16 md:mt-0 text-[14vw] font-normal leading-none md:ml-5 md:pt-0 md:text-[8.8vw]">
+        Anika Malhotra
+      </h1>
+      {children}
+    </ProjectScene>
+  );
+}

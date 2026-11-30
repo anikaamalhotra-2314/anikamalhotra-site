@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// A full-screen white loader shown on the very first hard load of the site
+// A full-screen loader shown on the very first hard load of the site
 // (window's "load" event — not Next's client-side route transitions, which
 // never re-fire it). The real page renders normally underneath the whole
 // time; this only covers it until images/fonts/etc. have actually finished
@@ -66,7 +66,7 @@ export default function SplashScreen() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-[500ms] ease-out motion-reduce:duration-0 ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-[var(--background)] transition-opacity duration-[500ms] ease-out motion-reduce:duration-0 ${
         overlayVisible
           ? "opacity-100 pointer-events-auto"
           : "opacity-0 pointer-events-none"

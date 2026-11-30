@@ -1,23 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-html {
-  scroll-behavior: smooth;
+  --background: #f1f2ec;
+  --foreground: #222222;
+  --tracking: -0.03em;
 }
 
 /* ScrollReset.tsx explicitly resets scroll to 0 on every navigation — but
    the browser's scroll anchoring (on by default) fights that: it treats the
-   incoming page's layout shift (Nav disappearing, NavSpacer's padding
-   collapsing on /WORK/[slug]) as something to compensate for, and re-scrolls
-   to "preserve" the reading position right after ScrollReset's reset lands.
-   That tug-of-war is what read as the page visibly scrolling for the
-   duration of the page transition instead of snapping to the top. Since
-   scroll position here is already managed explicitly, anchoring has nothing
-   useful to do and only fights that management. */
+   incoming page's layout shift (Nav disappearing on /WORK/[slug]) as something
+   to compensate for, and re-scrolls right after the reset lands. Scroll
+   position is already managed explicitly, so anchoring is off. */
 html,
 body {
   overflow-anchor: none;
@@ -74,7 +67,146 @@ summary,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Arial Narrow", Arial, sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+}
+
+/* Tight, medium-weight Helvetica. Set on every element rather than inherited
+   from body: an inherited letter-spacing is frozen at body's pixel size, so it
+   would be too tight on small text and too loose on large. In the base layer
+   so Tailwind's tracking-* utilities still win. */
+@layer base {
+  * {
+    letter-spacing: var(--tracking);
+  }
+
+  h1,
+  h2,
+  nav,
+  summary,
+  figcaption {
+    --tracking: -0.04em;
+    word-spacing: -0.04em;
+  }
+
+  code {
+    --tracking: normal;
+  }
+}
+
+/* HOME's outlined name. */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--foreground);
+}
+
+/* HOME / Projects scene — see ProjectScene.tsx for --reveal and the markup. */
+.scene-overlay {
+  /* Pinned under Nav, or by its bottom edge when it's taller than the screen. */
+  top: calc(var(--nav-h, 3.75rem) - var(--overflow, 0px));
+  opacity: calc(1 - var(--reveal) * 1.5);
+}
+
+.card-line {
+  opacity: calc(0.55 + 0.45 * var(--reveal));
+  filter: blur(calc((1 - var(--reveal)) * 9px));
+}
+
+/* Placed every frame by ProjectScene.tsx. */
+.card-slot {
+  width: clamp(5.5rem, 10.5vw, 13rem);
+  aspect-ratio: 4 / 5;
+  visibility: hidden;
+  will-change: transform;
+}
+
+/* The link stays put and only its face grows, so its edge is a steady target. */
+.card-link {
+  transform: skewY(14deg);
+}
+
+.card-face {
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 0.5rem;
+  background: linear-gradient(160deg, var(--from), var(--to));
+  transition: scale 350ms ease-out;
+}
+
+.card-link:hover .card-face,
+.card-link:focus-visible .card-face {
+  scale: 1.05;
+}
+
+/* --rx/--ry tip the icon toward the pointer; ProjectScene.tsx sets them. */
+.card-face img {
+  scale: var(--zoom);
+  transform: perspective(400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 250ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-face,
+  .card-face img {
+    transition: none;
+  }
+
+  .card-face img {
+    transform: none;
+  }
+}
+
+/* Page transitions — see PageTransition.tsx. The scene only fades: a filter on
+   it would re-anchor its fixed icon layer. Other pages also sharpen into focus.
+   Fill is backwards only, so no filter lingers once a page has arrived. */
+.page-enter {
+  animation: page-fade-in 450ms ease-out backwards;
+}
+
+.page-enter.page-focus {
+  animation-name: page-focus-in;
+}
+
+.page-enter[data-leaving] {
+  animation: page-leave 220ms ease-in forwards;
+  pointer-events: none;
+}
+
+.page-enter.page-focus[data-leaving] {
+  animation-name: page-unfocus;
+}
+
+.site-nav {
+  animation: page-fade-in 450ms ease-out backwards;
+}
+
+html[data-nav-leaving] .site-nav {
+  animation: page-leave 220ms ease-in forwards;
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes page-focus-in {
+  from { opacity: 0; filter: blur(8px); }
+  to { filter: blur(0); }
+}
+
+@keyframes page-leave {
+  to { opacity: 0; }
+}
+
+@keyframes page-unfocus {
+  from { filter: blur(0); }
+  to { opacity: 0; filter: blur(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .page-enter.page-focus,
+  .site-nav {
+    animation: none;
+  }
 }
 
 /* Extra breathing room before a project screenshot, on top of the panel's
@@ -86,170 +218,4 @@ body {
 
 [data-lightbox-group] > .project-image + .project-image {
   margin-top: 0;
-}
-
-/* Page navigation wipe — see layout.tsx's <ViewTransition name="page">.
-   Targeted by the bare group name (native View Transitions API selector
-   syntax), not the enter/exit prop values — those get set as a
-   view-transition-class, but selecting by that class didn't override the
-   browser's default cross-fade in testing, while the name selector does.
-   The new page sits static underneath, already in place. The old page sits
-   on top (z-index, since the browser's default paint order puts "new" on
-   top) and is progressively erased from the right edge toward the left.
-
-   A hard clip-path edge reads as juddery here — a sharp, high-contrast line
-   sweeping across a busy page is one of the cases human motion perception is
-   most sensitive to, independent of actual frame rate. A soft-edged mask
-   (the --wipe-x custom property drives where the feather sits) reads as
-   smooth even with the same underlying frame timing, the way a feathered
-   wipe looks cleaner than a hard one in video editing. */
-@property --wipe-x {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-
-/* The browser's default view-transition behavior animates each named
-   group's position/size, interpolating from its old bounding box to its
-   new one — on top of whatever old/new pseudo-element animation runs
-   inside it. "page"'s box used to move vertically between routes that
-   hide/show Nav, so without this the whole snapshot slid up/down by Nav's
-   height on every entry/exit of a project page, on top of the wipe below.
-   Disabling the group's own animation (the same fix the Next.js docs use to
-   keep a fixed header still during a view transition) makes it snap
-   straight to its new position instead — now mostly moot since
-   PageTransition.tsx keeps that box's position constant across routes, but
-   still correct to leave off. */
-::view-transition-group(page) {
-  animation: none;
-}
-
-/* ::view-transition-old/new render in the browser's top layer, ABOVE the
-   entire normal document — including Nav, a plain `position: fixed`
-   element with nothing special about its stacking context. Without a name
-   of its own, Nav just sits in normal document flow beneath that overlay,
-   so it was already visible/opaque again well before the ~1400ms wipe (see
-   page-wipe-away below) had visually swept over its screen position —
-   users read that as Nav itself "taking a second to load in" navigating
-   back from a project page, when the delay was really it being hidden
-   behind an animation it had nothing to do with. Naming it (see Nav.tsx's
-   viewTransitionName) pulls it into its own top-layer group so it's no
-   longer at the mercy of "page"'s stacking.
-
-   The first fix here just pinned that group above "page" with a static
-   z-index and no animation — Nav popped in instantly instead. That traded
-   one bug for its mirror image: navigating back, Nav now appeared the
-   moment the click landed, floating on top of the still-visible outgoing
-   project page for the ~1400ms the wipe hadn't reached it yet.
-
-   What Nav actually needs is to wipe in/out in lockstep with the content
-   beside it, not sit permanently above it. --wipe-x below is @property'd
-   with inherits: false, so it can't be shared across groups directly — but
-   both nav's masks and page's old mask run the exact same page-wipe-away
-   keyframes for the exact same 1400ms, starting on the same tick (every
-   view-transition pseudo-element's animation starts together), so their
-   independent --wipe-x instances stay in lockstep regardless. Nav's new
-   mask is the mirror image of page's old mask (transparent, then black,
-   at the same threshold) rather than a copy of it: it should only turn
-   opaque where the content underneath has already been wiped clear, i.e.
-   exactly where page's old snapshot has already gone transparent. */
-::view-transition-group(nav) {
-  animation: none;
-  z-index: 100;
-}
-
-::view-transition-old(nav) {
-  z-index: 1;
-  --wipe-x: 100%;
-  mask-image: linear-gradient(
-    to right,
-    black 0,
-    black calc(var(--wipe-x) - 48px),
-    transparent var(--wipe-x)
-  );
-  animation: page-wipe-away 1400ms linear forwards;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(nav) {
-  z-index: 0;
-  --wipe-x: 100%;
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    transparent calc(var(--wipe-x) - 48px),
-    black var(--wipe-x)
-  );
-  animation: page-wipe-away 1400ms linear forwards;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(page) {
-  z-index: 1;
-  --wipe-x: 100%;
-  mask-image: linear-gradient(
-    to right,
-    black 0,
-    black calc(var(--wipe-x) - 48px),
-    transparent var(--wipe-x)
-  );
-  animation: page-wipe-away 1400ms linear forwards;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(page) {
-  z-index: 0;
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-@keyframes page-wipe-away {
-  from {
-    --wipe-x: 100%;
-  }
-  to {
-    --wipe-x: 0%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(page),
-  ::view-transition-new(page),
-  ::view-transition-old(nav),
-  ::view-transition-new(nav) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}
-
-/* Project-page header ticker — see WORK/[slug]/page.tsx. The track renders
-   6 back-to-back copies of the same content and slides left by exactly 1/6
-   of its own total width — one copy's width — so copy 2 lands pixel-for-
-   pixel where copy 1 started and the loop restarts invisibly. It takes more
-   than 2 copies to do that without a gap: the visible strip is often wider
-   than a single copy (especially with generous gaps between fields), so with
-   only 2 copies the second one hadn't scrolled into view yet by the time the
-   first ran out, leaving a blank stretch mid-loop. Copies 3-6 are what's
-   still there to be seen during that same stretch. */
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-16.6667%); }
-}
-
-.ticker-track {
-  animation: ticker 15s linear infinite;
-}
-
-/* Force every field in the ticker (title, role, time, team/stack) to the
-   same face — explicit rather than relying on inheritance from body, so a
-   future body font change can't silently split the ticker across fonts. */
-.ticker-track,
-.ticker-track * {
-  font-family: "Arial Narrow", Arial, sans-serif;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ticker-track {
-    animation: none;
-  }
 }

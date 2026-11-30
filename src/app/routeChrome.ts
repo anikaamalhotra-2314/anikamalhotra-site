@@ -5,3 +5,9 @@
 export function hidesNav(pathname: string) {
   return /^\/WORK\/[^/]+/.test(pathname);
 }
+
+// HOME and Projects are one scrolling scene that places its own scroll (see
+// ProjectScene.tsx), so ScrollReset.tsx leaves them alone.
+export function isScene(pathname: string) {
+  return pathname === "/" || pathname === "/WORK";
+}

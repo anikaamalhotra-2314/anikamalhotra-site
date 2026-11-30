@@ -1,87 +1,99 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProject, getProjects } from "@/lib/projects";
+import { getProject, getProjects, stackTags } from "@/lib/projects";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
   return projects.map((project) => ({ slug: project.slug }));
 }
 
+// One narrow reading column, top to bottom: back link and index, then
+// date / title / role / tech tags, the write-up itself, and prev/next links.
+// Everything inside the write-up is styled in mdx-components.tsx.
 export default async function ProjectPage(props: PageProps<"/WORK/[slug]">) {
   const { slug } = await props.params;
   const project = await getProject(slug);
   if (!project) notFound();
 
-  const index = String(project.order).padStart(2, "0");
-  const extra = [project.team, project.stack].filter(Boolean).join("  ·  ");
+  // Already sorted by `order`, so neighbours here match the grid's numbering.
+  const projects = await getProjects();
+  const position = projects.findIndex((p) => p.slug === slug);
+  const previous = projects[position - 1];
+  const next = projects[position + 1];
 
-  // Rendered 6 times back to back inside the ticker track (see below,
-  // and the .ticker-track comment in globals.css for why 6) — a function
-  // rather than a JSX variable so each copy is its own element (a variable
-  // would make React reuse/key the very same node in all 6 spots).
-  const tickerContent = (key: number) => (
-    <span
-      key={key}
-      aria-hidden={key > 0}
-      className="flex items-center gap-12 pr-24 shrink-0"
-    >
-      <span>{project.title}</span>
-      {project.role && <span>{project.role}</span>}
-      {project.time && <span>{project.time}</span>}
-      {extra && <span>{extra}</span>}
-    </span>
-  );
+  const index = String(project.order).padStart(2, "0");
+  const subtitle = [project.role, project.team].filter(Boolean).join(", ");
+  const tags = stackTags(project.stack);
 
   return (
-    <main className="relative min-h-screen pb-16 bg-[#DCFEEB]">
-      <div className="flex items-center gap-6 px-6 md:px-10 pt-8">
-        <Link
-          href="/WORK"
-          aria-label="Back to work"
-          scroll={false}
-          className="shrink-0 text-xl leading-none hover:opacity-60"
-        >
-          ←
-        </Link>
-        {/* overflow-hidden is the mask; the inner track is 6x as wide as it
-            needs to be (6 copies of the same content) and slides left by
-            exactly 1/6 of its own width on a loop — see .ticker-track.
-            Desktop only: a phone-width viewport gives the strip too little
-            room for a scrolling line to be readable (you'd catch a few
-            characters at a time instead of reading it), so this is hidden
-            on mobile in favor of the plain wrapped block below. The div
-            keeps flex-1 at every width, though, so it still pushes the
-            index to the right on mobile even with nothing visible inside. */}
-        <div className="min-w-0 flex-1 overflow-hidden">
-          <div className="ticker-track hidden md:flex w-max whitespace-nowrap">
-            {Array.from({ length: 6 }, (_, i) => tickerContent(i))}
-          </div>
+    <main className="relative min-h-screen bg-[var(--background)]">
+      <div className="mx-auto w-full max-w-5xl px-6 pt-8 pb-24">
+        <header className="flex items-center justify-between border-b border-black/10 pb-4">
+          <Link
+            href="/WORK"
+            aria-label="Back to work"
+            scroll={false}
+            className="hover:opacity-60"
+          >
+            ← work
+          </Link>
+          <span>[{index}]</span>
+        </header>
+
+        <div className="mt-20 border-b border-black/10 pb-7 md:mt-32">
+          {project.time && (
+            <p className="mb-3 text-sm text-black/60">{project.time}</p>
+          )}
+          <h1 className="text-2xl font-medium leading-snug">{project.title}</h1>
+          {subtitle && <p className="text-black/70">{subtitle}</p>}
+          {tags.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded bg-black/5 px-2 py-0.5 text-xs uppercase tracking-normal text-black/70"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <span className="shrink-0">[{index}]</span>
-      </div>
 
-      {/* Mobile stand-in for the ticker: same fields, same styling, just
-          static and wrapped across lines instead of scrolling. */}
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-6 pt-3 md:hidden">
-        <span>{project.title}</span>
-        {project.role && <span>{project.role}</span>}
-        {project.time && <span>{project.time}</span>}
-        {extra && <span>{extra}</span>}
-      </div>
+        {/* data-lightbox-group: images in here page through together when
+            expanded (see GalleryContext.tsx). */}
+        <article data-lightbox-group className="mt-7 flex flex-col gap-8">
+          {project.body}
+        </article>
 
-      <hr className="mx-6 md:mx-10 mt-6 mb-10 border-black/10" />
-
-      {/* A project with a <Details> block (the collapsible <Section>s) gets
-          it as a right-hand column next to <Intro>'s narrative paragraphs;
-          a project with only an <Intro> (no expandables yet) just gets that
-          one column, full width — has-[[data-details]] is what switches
-          between the two without every project needing its own layout.
-          mx-auto centers whichever width results in the page. */}
-      <div
-        data-lightbox-group
-        className="mx-auto grid w-full max-w-[90ch] has-[[data-details]]:max-w-5xl grid-cols-1 has-[[data-details]]:md:grid-cols-2 gap-x-12 gap-y-4 px-6 md:px-10"
-      >
-        {project.body}
+        {/* scroll={false} for the same reason as ProjectsSection.tsx's links:
+            ScrollReset.tsx handles scroll on navigation. */}
+        <nav
+          aria-label="Projects"
+          className="mt-12 flex justify-between gap-8 border-t border-black/10 pt-7"
+        >
+          {previous ? (
+            <Link
+              href={`/WORK/${previous.slug}`}
+              scroll={false}
+              className="min-w-0 truncate hover:opacity-60"
+            >
+              ← {previous.title}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link
+              href={`/WORK/${next.slug}`}
+              scroll={false}
+              className="flex min-w-0 gap-1 text-right hover:opacity-60"
+            >
+              <span className="truncate">{next.title}</span>
+              <span>→</span>
+            </Link>
+          )}
+        </nav>
       </div>
     </main>
   );

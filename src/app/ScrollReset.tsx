@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { isScene } from "./routeChrome";
 
 // The page scrolls inside `body` (see layout.tsx's `overflow-y-auto`), not
 // `window` — so Next's built-in scroll-to-top on navigation, which only
@@ -20,6 +21,7 @@ export default function ScrollReset() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (isScene(pathname ?? "")) return;
     // The object form with an explicit "instant" behavior, not scrollTo(0, 0):
     // the two-number form still defers to the "auto" behavior, which itself
     // defers to the page's own scroll-behavior CSS (globals.css sets it to

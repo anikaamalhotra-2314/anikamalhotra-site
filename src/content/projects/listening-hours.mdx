@@ -1,0 +1,160 @@
+export const metadata = {
+  title: "Listening Hours",
+  order: 1,
+  role: "Full-Stack Developer (Java/Spring backend)",
+  stack: "Java, Spring Boot, MongoDB, WebSocket/STOMP, Spotify Web API, LiveKit; React, TypeScript, Vite",
+  time: "November 2026 – present",
+  summary: "Building a live listening party platform for artists and fans.",
+};
+
+<Intro>
+
+LISTENINGHOURS  is a live music listening platform for artists and fans to host 
+listening parties for new album releases or curated setlists. Hosts can stream 
+music through Spotify, live video, and live audio commentary to listeners to 
+create a holistic live music listening experience. 
+
+LISTENINGHOURS came both from my nostalgia for the college radio show I hosted 
+with my best friend and from my hope to bring back some reverence for listening 
+to music, whether that be through full albums, beginning to end, or curated 
+playlists.  I also was looking for experience with building RESTful APIs and 
+practice with Java for backend programming, and this was the perfect project. 
+I wanted the site to function as both a space for artists to be able to connect 
+intimately with their listeners and for friends to share music with their friends 
+in a radio show-like format. I’m interested in cultivating a space to appreciate 
+and celebrate music as the main event, with no distractions. 
+
+</Intro>
+
+<Details>
+
+<Section open title="User flow">
+
+The app opens with a home page to choose your user role: host or listener. If a 
+user is a host, the app first brings the user to a Spotify login page, which I 
+implemented through Spotify OAuth. The app requires a Spotify premium account, 
+since the web player streams directly through the user’s Spotify account. Spotify 
+OAuth flow runs through a service that holds the client secret server side, which 
+ensures the the users Spotify credentials + access/refresh tokens are kept out of 
+the browser and only exist on their session. 
+
+<Figure title="Host Spotify OAuth flow" src="/lh-host.gif" />
+
+The app then brings them to the room creation page. To create a listening party, 
+the host fills out a 3-step form with room details, the tracklist, room access, 
+and chat settings. The room can be either started immediately or scheduled to start 
+at a later date or time. The host creates the tracklist through a search form built 
+through Spotify’s search API and can drag to reorder tracks.  They decide the 
+capacity of the room and one of four chat modes (open chat, reactions-only, Q&A, 
+or off), which both get saved on the room and read by every client to decide what 
+the chat sidebar shows.
+
+Once the host creates the room, they get access to a link that they they can share 
+with listeners. 
+
+<Figure title="Host room creation flow" src="/lh-host-room.gif" />
+
+If a user is a listener, they are prompted with a text box to paste a room link or 
+code into. Listeners can also join a room directly through the room link shared 
+with them by the host. When listeners click the link or enter the room link or 
+code, they must also log into their Spotify premium account through Spotify OAuth 
+before accessing the invite page. If the room is scheduled for a later time, the 
+invite page displays a waiting room with a countdown, spots left, and the tracklist 
+(which can be hidden, if the host wants). Otherwise, listeners are taken directly 
+to the listening  party and can start listening to the host’s tracks. 
+
+{/* TODO: listener room join flow, countdown waiting room */}
+
+In the room, the host controls the playback and track order, can skip ahead, pause, 
+or rewind the current track, and can stream both video and audio to give commentary 
+or background on any of the tracks. 
+
+{/* TODO: listener view of host streaming audio + video */}
+
+Once a party ends, the room link changes to point to a recap screen displaying the 
+total time listened in the room, the host's closing note, and the full setlist 
+linking back out to Spotify. After a room ends, the link stays active for around 
+for a day before cleanup deletes them. This ensures that an old invite link will 
+still resolve to something true instead of a plain 404.
+
+{/* TODO: listener recap page */}
+
+</Section>
+
+<Section title="Keeping playback in sync">
+
+A Spring WebSocket/STOMP channel carries three message types: control (host
+to server - play, pause, skip), sync (server to everyone - track, position,
+and a server timestamp), and chat. Since clients’ clocks can often be slightly out of sync, each client runs a small NTP-style check against the server on load to learn its
+own offset, then computes "where the song should be right now" purely from
+the server's two timestamps. The reconciliation loop against Spotify's Web
+Playback SDK corrects play/pause immediately but only seeks past a one-second
+drift tolerance, so normal network jitter doesn't turn into constant
+re-seeking. If a host disconnects, the room pauses after a short grace period
+and ends if they don't come back, and a separate cleanup job catches anything left
+open after a server restart.
+
+</Section>
+
+<Section title="Chat, reactions, and live audio and video">
+
+Chat, reactions, and Q&A all run through one endpoint that branches on the
+room's chat mode. A reaction is just a message matched against a fixed emoji
+set, and a Q&A answer is a message linked back to the original question,
+which only the host can see until they reply. Reactions float up over the
+album art at a position derived from the message's own id, so they hold still
+instead of jittering, and fade out after a few seconds. Voice and video run
+over LiveKit, which I kept separate from the music path; the backend's only job is
+creating a signed, role-scoped join token (publish for the host, subscribe-only
+for listeners), so permissions are enforced by the token itself rather than a
+runtime check on my side. The host can hold-to-talk or choose to keep the mic 
+always on, and the music ducks under their voice while they're talking so the 
+listeners don’t just hear a jumble of music + commentary.
+
+</Section>
+
+<Section title="Backend & data model">
+
+The backend for LISTENINGHOURS is Spring Boot over MongoDB Atlas. 
+One listening room is one document, with fields for current track, position, 
+and chat mode. I then created a new collection for participants, keyed by room 
+id. I chose MongoDB over PostgreSQL because the data is more document-shaped 
+and so that I had an opportunity to build a full app with a product I’m already 
+very familiar with (I wanted to focus on learning new tech like Spring, STOMP, 
+and LiveKit). 
+
+I focused test coverage on the services underneath the controllers, which included 
+the room membership, playback control, chat permissions, token scoping.
+
+</Section>
+
+<Section title="Design choices">
+
+When going to design the UI & UX of the app, I knew I wanted a minimalist aesthetic 
+and a dark background, both to match Spotify’s own dark, music-first interface, and 
+to make the experience of using the app feel like walking into a dim room at night 
+for a music listening experience. I also wanted it to feel very sleek and 
+straightforward, since similar listening party sites that I explored felt very 
+busy and confusing to use. I particularly wanted the host’s POV to be just as 
+interesting and design-forward as the listeners’ POV. 
+
+For the rest of my design choices, I really leaned on the idea of making the whole 
+experience feel like an in-person, intimate music gathering, with the live 
+reactions, the chat, and the video + audio streaming. I added the live “on air” 
+indicator as another small sign of other people actually being in real time, the 
+way a concert or small listening party actually feels. My favorite feature of the 
+app is the waiting room countdown – something that I find to be the best part of 
+every live concert or music event that I’ve attended are those exciting few minutes 
+before the artist arrives on stage when the lights are low, maybe some of the 
+musicians have entered the stage, and we, as the audience, are holding our breaths, 
+or, probably, screaming in excitement. I added a countdown to the waiting room to 
+try to to evoke something similar to that feeling. 
+
+I really wanted this app to feel like something artists and listeners alike would 
+want to use. I think the aspect of the live video feed is really cool as a fan to 
+be able to see an artist live reacting to their own music, or to music they’re 
+fans of, too.
+
+</Section>
+
+</Details>

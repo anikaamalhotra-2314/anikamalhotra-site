@@ -1,37 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { hidesNav } from "./routeChrome";
 
-// Underline that wipes in from the left on hover. It's a scaled ::after bar
-// rather than a width transition so it animates on the compositor, and it's
-// always full-width — so the line can't reflow the text as it grows.
-// focus-visible gets the same treatment for keyboard users.
-//
-// Note transition-[scale], not transition-transform: Tailwind v4 compiles
-// scale-x-0 to the standalone `scale` property, so transitioning `transform`
-// animates nothing and the bar just sits there fully drawn.
-const linkClass =
-  "relative inline-block pb-1 after:absolute after:bottom-0 after:left-0 " +
-  "after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current " +
-  "after:transition-[scale] after:duration-300 after:ease-out after:content-[''] " +
-  "hover:after:scale-x-100 focus-visible:after:scale-x-100 " +
-  "motion-reduce:after:transition-none";
+const PAGES = [
+  { href: "/", label: "Home" },
+  { href: "/WORK", label: "Projects" },
+  { href: "/ART", label: "Art" },
+];
+
+const LINKS = [
+  { href: "https://github.com/anikaamalhotra-2314?tab=repositories", label: "GitHub" },
+  { href: "https://www.linkedin.com/in/anika-malhotra-298056214/", label: "LinkedIn" },
+  { href: "/Anika_Malhotra_Resume (1).pdf", label: "Resume" },
+];
 
 export default function Nav() {
-  const pathname = usePathname();
-  const router = useRouter();
+  const pathname = usePathname() ?? "";
   const navRef = useRef<HTMLElement>(null);
-  const hidden = hidesNav(pathname ?? "");
+  const hidden = hidesNav(pathname);
 
-  // Publish the nav's real rendered height as a CSS var so HOME (see
-  // page.tsx) can size itself to exactly one viewport minus the nav,
-  // instead of guessing its height with a fixed rem value that drifts
-  // out of sync whenever the nav's own padding/type size changes. When the
-  // nav is hidden, that's 0 — otherwise layout.tsx's pt-[var(--nav-h)]
-  // would leave behind a blank gap sized for the previous page's nav.
+  // The site map opens on hover (tap or Enter without a mouse). Opening only
+  // counts for the page it happened on, so following a link closes it.
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
+
+  // Tapping elsewhere closes it, since touch has no hover to end.
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setOpenOn(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  // Publish the nav's real rendered height as a CSS var so pages can size
+  // themselves to one viewport minus the nav. When the nav is hidden, that's 0.
+  // (The site map is absolutely positioned, so it isn't part of this height.)
   useEffect(() => {
     if (hidden) {
       document.documentElement.style.setProperty("--nav-h", "0px");
@@ -53,92 +62,102 @@ export default function Nav() {
 
   if (hidden) return null;
 
-  // Always handle the click ourselves so Next's <Link> doesn't also do its own
-  // hash scrolling (which double-appends the hash, e.g. /#HOME#HOME).
-  const goToSection = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (pathname === "/") {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-      history.replaceState(null, "", `/#${id}`);
-    } else {
-      router.push(`/#${id}`);
-    }
-  };
-
   return (
-    // pointer-events-none on the bar itself, re-enabled per link below: nav
-    // has no background anymore, but as a fixed, full-width element it still
-    // occupies that whole strip for hit-testing — without this, dragging a
-    // home-page element up into that strip (see Draggable.tsx) made it
-    // ungrabbable again, since clicks on the drag handle landed on empty nav
-    // space instead of reaching the element underneath.
     <nav
       ref={navRef}
-      className="fixed top-0 left-0 z-50 w-full px-6 md:px-10 text-base md:text-[1.2rem] pointer-events-none"
-      // Named so it gets its own view-transition group instead of being
-      // painted as part of the normal document — see the ::view-transition-
-      // group(nav) rules in globals.css for why that's necessary.
-      style={{ viewTransitionName: "nav" }}
+      className="site-nav fixed left-0 top-0 z-50 w-full border-b border-[var(--foreground)] bg-[var(--background)] font-normal"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
     >
-      {/* Mobile is one compact row — name left, links inline right, vertically
-          centered — instead of squeezing in the desktop layout below at a
-          smaller size. That layout stacks work/art/resume three lines tall,
-          which at mobile widths pushed the whole nav (and everything under
-          it, via --nav-h) down by a wasteful chunk of a short screen just to
-          hold three words that read just as well side by side.
-
-          md:items-start, not items-center: at that breakpoint work/art/
-          resume stack two lines tall, and the title should align with the
-          top of that stack, not its vertical middle — matching how this
-          looked when the stack was absolutely positioned instead of a real
-          flex item (see below).
-
-          The left-hand spacer (md-only — mobile has nothing to center
-          against) is invisible but NOT absolutely positioned — it's a real
-          (if invisible) flex item, matching the work/art column's own
-          width, so justify-between centers the title against the visible
-          content rather than the full nav width. That's also what fixes a
-          real bug: the work/art column used to be positioned absolutely,
-          which pulled it out of flow entirely, so nav's own box was only
-          ever as tall as the single-line title — two lines shorter than the
-          stack actually rendered. Scrolled content showed through in that
-          gap, under the stack's second line ("art") but outside nav's own
-          background. Making the stack a normal flex item instead means its
-          height is now what actually sizes nav. */}
-      <div className="flex items-center justify-between gap-4 py-4 md:items-start md:py-0">
+      <div className="flex h-[3.7rem] items-center justify-between px-6 md:px-8">
         <div
-          aria-hidden="true"
-          className="hidden md:flex invisible flex-col items-end gap-2"
+          ref={menuRef}
+          className="relative h-full"
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") setOpen(true);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === "mouse") setOpen(false);
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+          }}
         >
-          <span className={linkClass}>work</span>
-          <span className={linkClass}>art</span>
-          <span className={linkClass}>resume</span>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="site-map"
+            onClick={(e) => {
+              // A mouse already opened it by hovering; don't toggle it shut.
+              const byMouse =
+                (e.nativeEvent as PointerEvent).pointerType === "mouse";
+              setOpen(byMouse || !open);
+            }}
+            className="h-full pr-8"
+          >
+            SiteMap{" "}
+            {/* Drawn, not a ↑ character, so it stays centred when it flips. */}
+            <svg
+              aria-hidden="true"
+              width="9"
+              height="13"
+              viewBox="0 0 9 13"
+              fill="none"
+              stroke="currentColor"
+              className={`ml-0.5 inline-block align-[-0.1em] transition-transform duration-400 ease-in-out motion-reduce:transition-none ${
+                open ? "" : "rotate-180"
+              }`}
+            >
+              <path d="M4.5 12.5v-12M1 4l3.5-3.5L8 4" />
+            </svg>
+          </button>
+
+          {/* The row grows from 0fr to 1fr, which animates to the list's
+              natural height. `invisible` + inert keep it out of reach while
+              closed. pt-px bridges the nav's border, so the pointer never
+              leaves the menu on its way down. */}
+          <div
+            id="site-map"
+            inert={!open}
+            className={`absolute -left-1 top-full grid w-[13.3rem] pt-px transition-[grid-template-rows,visibility] duration-400 ease-in-out motion-reduce:transition-none md:-left-2 ${
+              open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+            }`}
+          >
+            <ul className="min-h-0 overflow-hidden border-x border-[var(--foreground)] bg-[var(--background)]">
+              {PAGES.map((page) => {
+                const current = pathname === page.href;
+                return (
+                  <li key={page.href} className="border-b border-[var(--foreground)]">
+                    <Link
+                      href={page.href}
+                      // ProjectScene.tsx and ScrollReset.tsx handle scroll.
+                      scroll={false}
+                      aria-current={current ? "page" : undefined}
+                      className={`block py-2.5 text-center hover:bg-black/5 ${
+                        current ? "font-bold" : ""
+                      }`}
+                    >
+                      {page.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
-        <Link
-          href="/#HOME"
-          onClick={goToSection("HOME")}
-          className={`${linkClass} md:mt-4 pointer-events-auto`}
-        >
-          Anika Malhotra
-        </Link>
-        <div className="flex flex-row items-center gap-4 md:flex-col md:items-end md:gap-0.5">
-          <Link
-            href="/WORK"
-            className={`${linkClass} md:mt-3 pointer-events-auto`}
-          >
-            work
-          </Link>
-          <Link href="/ART" className={`${linkClass} pointer-events-auto`}>
-            art
-          </Link>
-          <a
-            href="/Anika_Malhotra_Resume (1).pdf"
-            target="_blank"
-            rel="noreferrer"
-            className={`${linkClass} pointer-events-auto`}
-          >
-            resume
-          </a>
+        <div className="flex gap-5 md:gap-14">
+          {LINKS.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:opacity-60"
+            >
+              {link.label}
+            </a>
+          ))}
         </div>
       </div>
     </nav>

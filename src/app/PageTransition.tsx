@@ -1,49 +1,68 @@
 "use client";
 
-import { ViewTransition } from "react";
-import { usePathname } from "next/navigation";
-import { hidesNav } from "./routeChrome";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import { hidesNav, isScene } from "./routeChrome";
 
-// Keyed by pathname so each route change gets its own transition, matching
-// the pattern React's docs use for same-route content swaps (crossfading by
-// `key`), applied here to whole-page navigations instead.
-//
-// The inner div's opaque background is load-bearing, not decoration: the
-// page-wipe CSS (globals.css, targeting ::view-transition-old/new(page))
-// only ever sees whatever this element itself paints — backgrounds from
-// ancestors outside the ViewTransition boundary aren't part of what gets
-// snapshotted. Without a background painted in here, the snapshot has
-// transparent pixels wherever the page doesn't paint (margins, gaps),
-// letting the other page show through the still-unwiped portion mid-wipe.
-//
-// Nav clearance (padding-top by --nav-h) lives on THIS div — inside the
-// ViewTransition boundary — rather than on an ancestor (NavSpacer used to
-// do it). This element's own position has to stay identical between the
-// outgoing and incoming route for the wipe to look like a wipe: padding on
-// an ancestor would leave this element itself sitting lower when Nav is
-// visible and higher when a project page hides it (see routeChrome.ts),
-// which the browser either slides or — since the group's own animation is
-// disabled below to stop exactly that slide — snaps to instantly, reading
-// as the outgoing page jumping before the wipe even starts. Keeping the
-// padding in here instead means only the blank space at this element's own
-// top differs between routes, baked into each one's own captured pixels —
-// nothing about the element's position changes, so there's nothing to snap.
-export default function PageTransition({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const hidden = hidesNav(pathname ?? "");
+// Must match page-leave's duration in globals.css.
+const LEAVE_MS = 220;
+
+// HOME and Projects share one scene that transitions itself by scrolling, so
+// they count as the same page here.
+const pageKey = (pathname: string) => (isScene(pathname) ? "scene" : pathname);
+
+// Fades the old page out, then the new one in. Entering is pure CSS: the
+// wrapper is keyed by page, so each new page mounts and plays .page-enter.
+// Leaving needs the old page to linger, so clicks on internal links are held
+// for LEAVE_MS before navigating. (Back/forward can't be held; those just
+// play the enter half.)
+export default function PageTransition({ children }: { children: ReactNode }) {
+  const pathname = usePathname() ?? "";
+  const key = pageKey(pathname);
+  const router = useRouter();
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let timer: number | undefined;
+
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.target && link.target !== "_self") return;
+      const url = new URL(link.href);
+      if (url.origin !== location.origin || pageKey(url.pathname) === key) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      // next/link leaves a click alone once its default is prevented.
+      e.preventDefault();
+      ref.current?.setAttribute("data-leaving", "");
+      // Nav sits outside the page, so it only fades when it's about to go.
+      if (hidesNav(url.pathname)) root.setAttribute("data-nav-leaving", "");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () => router.push(url.pathname + url.search + url.hash, { scroll: false }),
+        LEAVE_MS
+      );
+    };
+
+    // Capture, to run before next/link's own handler.
+    document.addEventListener("click", onClick, { capture: true });
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("click", onClick, { capture: true });
+      root.removeAttribute("data-nav-leaving");
+    };
+  }, [key, router]);
 
   return (
-    <ViewTransition name="page" key={pathname}>
-      <div
-        className="bg-[var(--background)]"
-        style={hidden ? undefined : { paddingTop: "var(--nav-h, 4.75rem)" }}
-      >
-        {children}
-      </div>
-    </ViewTransition>
+    <div
+      key={key}
+      ref={ref}
+      className={key === "scene" ? "page-enter" : "page-enter page-focus"}
+    >
+      {children}
+    </div>
   );
 }

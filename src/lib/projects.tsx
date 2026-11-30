@@ -10,6 +10,7 @@ export type LoadedProject = {
   team?: string;
   stack?: string;
   time?: string;
+  summary?: string;
   body: ReactNode;
 };
 
@@ -32,6 +33,7 @@ export async function getProjects(): Promise<LoadedProject[]> {
         team?: string;
         stack?: string;
         time?: string;
+        summary?: string;
       };
       return {
         slug,
@@ -41,6 +43,7 @@ export async function getProjects(): Promise<LoadedProject[]> {
         team: metadata.team,
         stack: metadata.stack,
         time: metadata.time,
+        summary: metadata.summary,
         body: <Body />,
       };
     })
@@ -52,4 +55,12 @@ export async function getProjects(): Promise<LoadedProject[]> {
 export async function getProject(slug: string): Promise<LoadedProject | null> {
   const projects = await getProjects();
   return projects.find((p) => p.slug === slug) ?? null;
+}
+
+// `stack` is one comma- (or semicolon-) separated string in each .mdx file.
+export function stackTags(stack: string | undefined): string[] {
+  return (stack ?? "")
+    .split(/[,;]/)
+    .map((tag) => tag.trim())
+    .filter(Boolean);
 }

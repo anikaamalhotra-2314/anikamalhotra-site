@@ -16,7 +16,7 @@ export default function ExpandableImage(props: ImageProps) {
       <Image
         fill
         sizes="(min-width: 768px) 700px, 100vw"
-        className="object-contain cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.02]"
+        className="object-contain object-top cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.02]"
         data-lightbox-src={src}
         data-lightbox-alt={alt}
         onClick={(e) => openFrom(e.currentTarget)}

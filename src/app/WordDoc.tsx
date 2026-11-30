@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
 
 // A fake Mac TextEdit window: title bar with traffic-light dots, a toolbar
 // that changes the whole note's font/style/size/color, a ruler, and a
@@ -11,10 +11,10 @@ import type { HTMLAttributes } from "react";
 // rich-text library for one decorative widget.
 
 const FONTS = [
+  { label: "Helvetica", value: "'Helvetica Neue', Helvetica, Arial, sans-serif" },
   { label: "Arial Narrow", value: "'Arial Narrow', Arial, sans-serif" },
   { label: "Times", value: "'Times New Roman', Times, serif" },
   { label: "Georgia", value: "Georgia, 'Times New Roman', serif" },
-  { label: "Helvetica", value: "'Helvetica Neue', Helvetica, Arial, sans-serif" },
   { label: "Courier", value: "'Courier New', Courier, monospace" },
   { label: "Comic Sans", value: "'Comic Sans MS', 'Comic Sans', cursive" },
 ];
@@ -38,7 +38,7 @@ export default function WordDoc({
   const editorRef = useRef<HTMLDivElement>(null);
   const textColorRef = useRef<HTMLInputElement>(null);
   const [font, setFont] = useState(FONTS[0].value);
-  const [fontSize, setFontSize] = useState(16);
+  const [fontSize, setFontSize] = useState(14);
   const [color, setColor] = useState("#1d3fd6");
 
   const format = (command: string, value?: string) => {
@@ -188,7 +188,17 @@ export default function WordDoc({
         suppressContentEditableWarning
         spellCheck={false}
         className="min-h-40 px-6 py-6 outline-none leading-relaxed"
-        style={{ fontFamily: font, fontSize: `${fontSize}px`, color }}
+        style={
+          {
+            fontFamily: font,
+            fontSize: `${fontSize}px`,
+            color,
+            // The site's tight, medium-weight setting suits Helvetica only.
+            ...(font === FONTS[0].value
+              ? null
+              : { fontWeight: 400, "--tracking": "normal" }),
+          } as CSSProperties
+        }
       >
         <p>
           I am an engineer, writer, and artist in NYC. I am passionate about
