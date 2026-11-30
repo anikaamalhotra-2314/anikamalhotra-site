@@ -15,8 +15,8 @@ export default async function SelectedWorks() {
   const projects = await getProjects();
 
   return (
-    <div className="mt-8 md:absolute md:left-1/2 md:right-8 md:top-5 md:mt-0">
-      <div className="flex items-baseline justify-between border-b border-[var(--foreground)] pb-2 text-sm">
+    <div className="mt-8 md:absolute md:left-[56%] md:right-8 md:top-5 md:mt-0">
+      <div className="flex items-baseline justify-between border-b border-[var(--foreground)] pb-1.5 text-[0.8rem]">
         <h2>Selected Works</h2>
         <Link
           href="/WORK"
@@ -47,27 +47,27 @@ export default async function SelectedWorks() {
               <Link
                 href={`/WORK/${work.id}`}
                 scroll={false}
-                className="group/row pointer-events-auto grid grid-cols-[2rem_1fr_34vw] gap-x-2 py-3 md:grid-cols-[2.5rem_1fr_13vw] md:gap-x-4"
+                className="group/row pointer-events-auto grid grid-cols-[1.75rem_1fr_30vw] gap-x-2 py-2.5 md:grid-cols-[1.75rem_1fr_11vw] md:gap-x-3"
               >
-                <span className="pt-1 text-xs text-black/55">
+                <span className="pt-0.5 text-[0.7rem] text-black/55">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="transition-transform duration-500 ease-out group-hover/row:translate-x-1 motion-reduce:transition-none">
-                  <span className="block text-lg leading-tight">
+                  <span className="block text-base leading-tight">
                     {project.title}
                   </span>
-                  <span className="mt-1.5 block max-w-[16rem] text-[0.8rem] font-normal leading-snug text-black/60">
+                  <span className="mt-1 block max-w-[15rem] text-xs font-normal leading-snug text-black/60">
                     {project.summary}
                   </span>
                 </span>
-                <span className="relative block aspect-[16/10] self-start overflow-hidden border border-black/15">
+                <span className="relative block aspect-video self-start overflow-hidden border border-black/15">
                   {work.images.map((src, n) => (
                     <Image
                       key={src}
                       src={src}
                       alt=""
                       fill
-                      sizes="(min-width: 768px) 13vw, 34vw"
+                      sizes="(min-width: 768px) 11vw, 30vw"
                       className={`object-cover object-top transition-opacity duration-700 ease-in-out ${
                         n === 0
                           ? "opacity-100"

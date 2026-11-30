@@ -30,8 +30,8 @@ export default async function SceneLayout({
       <p className="pointer-events-auto mt-14 max-w-[21rem] text-base font-normal leading-[1.15] md:my-auto">
         I am an engineer in NYC. I build apps and design interfaces. I like
         learning new technologies and crafting thoughtful microinteractions. At
-        MongoDB, I engineer AI agent tooling and automation for our
-        documentation platform. I graduated from Barnard College of Columbia
+        MongoDB, I engineer AI agent tooling and automations for our
+        documentation team. I graduated from Barnard College of Columbia
         University with a degree in Computer Science.
       </p>
 
