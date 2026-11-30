@@ -108,8 +108,20 @@ body {
 }
 
 .card-line {
-  opacity: calc(0.55 + 0.45 * var(--reveal));
+  opacity: calc(0.3 + 0.7 * var(--reveal));
   filter: blur(calc((1 - var(--reveal)) * 9px));
+}
+
+/* On HOME the line fades out behind Selected Works, in the top right. */
+@media (min-width: 768px) {
+  .card-line {
+    opacity: calc(0.55 + 0.45 * var(--reveal));
+    mask-image: radial-gradient(
+      ellipse 62% 85% at 85% 8%,
+      rgb(0 0 0 / var(--reveal)) 62%,
+      black 100%
+    );
+  }
 }
 
 /* Placed every frame by ProjectScene.tsx. */
@@ -137,21 +149,13 @@ body {
   scale: 1.05;
 }
 
-/* --rx/--ry tip the icon toward the pointer; ProjectScene.tsx sets them. */
 .card-face img {
   scale: var(--zoom);
-  transform: perspective(400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 250ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-face,
-  .card-face img {
+  .card-face {
     transition: none;
-  }
-
-  .card-face img {
-    transform: none;
   }
 }
 

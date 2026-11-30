@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
   type ReactNode,
 } from "react";
 
@@ -51,27 +50,10 @@ const LINGER_MS = 180;
 // while a card is singled out (so it stays under the pointer to be clicked).
 const SPEED = 0.008;
 const HELD_SPEED = 0.3;
-// Most an icon tips, in degrees, with the pointer at its edge.
-const MAX_TILT = 28;
-
 const HOME = "/";
 const PROJECTS = "/WORK";
 
 const wrap = (v: number) => v - Math.round(v); // into [-0.5, 0.5]
-
-// Tip the icon in 3D toward wherever the pointer is on it.
-function tilt(e: MouseEvent<HTMLAnchorElement>) {
-  const box = e.currentTarget.getBoundingClientRect();
-  const x = (e.clientX - box.left) / box.width - 0.5;
-  const y = (e.clientY - box.top) / box.height - 0.5;
-  e.currentTarget.style.setProperty("--ry", `${x * 2 * MAX_TILT}deg`);
-  e.currentTarget.style.setProperty("--rx", `${-y * 2 * MAX_TILT}deg`);
-}
-
-function untilt(e: MouseEvent<HTMLAnchorElement>) {
-  e.currentTarget.style.removeProperty("--rx");
-  e.currentTarget.style.removeProperty("--ry");
-}
 
 // An endless, slowly drifting diagonal line of project cards, with HOME's
 // content (children) over it. At the top of the scroll the line is
@@ -314,11 +296,7 @@ export default function ProjectScene({
           aria-label={item.title}
           draggable={false}
           onMouseEnter={() => single(i)}
-          onMouseMove={tilt}
-          onMouseLeave={(e) => {
-            release();
-            untilt(e);
-          }}
+          onMouseLeave={release}
           onFocus={() => single(i)}
           onBlur={release}
           className="card-link block h-full focus:outline-none"

@@ -28,10 +28,11 @@ export default async function SceneLayout({
       {/* This layer ignores the pointer (see ProjectScene.tsx) so the icons
           under it can be reached; text and links opt back in. */}
       <p className="pointer-events-auto mt-14 max-w-[21rem] text-base font-normal leading-[1.15] md:my-auto">
-        I am an engineer and writer in NYC. I build apps and design interfaces.
-        I like learning new technologies. I engineer AI tooling for writers and
-        craft documentation at MongoDB. I graduated from Barnard College of
-        Columbia University in Computer Science.
+        I am an engineer in NYC. I build apps and design interfaces. I like
+        learning new technologies and crafting thoughtful microinteractions. At
+        MongoDB, I engineer AI agent tooling and automation for our
+        documentation platform. I graduated from Barnard College of Columbia
+        University with a degree in Computer Science.
       </p>
 
       <SelectedWorks />
