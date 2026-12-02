@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import FloatImage from "./FloatImage";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -303,7 +303,7 @@ export default function ProjectScene({
           className="card-link block h-full focus:outline-none"
         >
           <span className="card-face flex h-full items-center justify-center">
-            <Image
+            <FloatImage
               src={item.icon}
               alt=""
               width={400}

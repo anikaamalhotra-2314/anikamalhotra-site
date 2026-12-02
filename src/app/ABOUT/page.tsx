@@ -1,4 +1,4 @@
-import Image from "next/image";
+import FloatImage from "../FloatImage";
 
 export default function About() {
   return (
@@ -8,7 +8,7 @@ export default function About() {
         <p>I hold a BA in Computer Science from Barnard College of Columbia University. I’m passionate about building beautiful websites and apps, making space for art & creativity in tech, and learning by doing. </p>
         <p>Previously, I’ve interned as a Software Engineer at NCR and researched the societal impacts of modern digital technologies and the meaning of ethical tech at Computers & Society. </p>
       </div>
-      <Image
+      <FloatImage
         className="w-40 h-auto md:w-60 lg:w-[340px]"
         src="/grad-pic.JPG"
         alt="grad-pic"

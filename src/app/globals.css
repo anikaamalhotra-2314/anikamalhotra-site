@@ -207,6 +207,66 @@ html[data-nav-leaving] .site-nav {
   }
 }
 
+/* Pictures float up into place once loaded and on screen — see useFloatIn.ts.
+   Only with JS running, since it's JS that brings them in. `translate` rather
+   than `transform`, so it adds to whatever an element does with the others. */
+@media (scripting: enabled) {
+  .float-in:not([data-float]) {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+}
+
+.float-in {
+  transition:
+    opacity 900ms ease-out,
+    translate 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-in {
+    transition: opacity 300ms ease-out;
+  }
+
+  .float-in:not([data-float]) {
+    translate: none;
+  }
+}
+
+/* Project pages — see WORK/[slug]/page.tsx. The left column is pinned at one
+   screen tall, so its type follows the window's height as well as its width. */
+.project-page {
+  --project-bar: 3rem;
+  --project-text: clamp(1rem, min(1.3vw, 2.2vh), 1.4rem);
+  --tracking: -0.01em;
+}
+
+/* Looser than the rest of the site, since these pages are for reading. */
+.project-page :is(h2, nav, summary, figcaption) {
+  --tracking: -0.02em;
+  word-spacing: normal;
+}
+
+/* Text keeps a comfortable line length; pictures use the whole column. */
+.project-page article :is(p, ul) {
+  max-width: 36em;
+}
+
+.project-page article > figure,
+.project-page article div > figure {
+  margin-block: 0.75rem;
+}
+
+.project-page article > figure:first-child {
+  margin-top: 0;
+}
+
+.project-page .project-title {
+  --tracking: -0.04em;
+  font-size: clamp(2.75rem, min(5.2vw, 9vh), 6.5rem);
+  line-height: 0.92;
+}
+
 /* Extra breathing room before a project screenshot, on top of the panel's
    base flex gap — but only right after text/Meta, not between consecutive
    screenshots, which should stay close together at the base gap. */

@@ -18,9 +18,9 @@ const components: MDXComponents = {
       {children}
     </h3>
   ),
-  p: ({ children }) => <p className="text-base leading-relaxed">{children}</p>,
+  p: ({ children }) => <p className="leading-[1.7]">{children}</p>,
   ul: ({ children }) => (
-    <ul className="list-disc pl-5 flex flex-col gap-1">{children}</ul>
+    <ul className="list-disc pl-5 flex flex-col gap-2 leading-[1.7]">{children}</ul>
   ),
   a: ({ children, ...props }) => (
     <a className="underline" target="_blank" rel="noreferrer" {...props}>
@@ -28,7 +28,7 @@ const components: MDXComponents = {
     </a>
   ),
   code: ({ children }) => (
-    <code className="rounded bg-black/5 px-1.5 py-0.5 text-sm text-black/70">
+    <code className="rounded bg-black/5 px-1.5 py-0.5 text-[0.85em] text-black/70">
       {children}
     </code>
   ),
@@ -52,17 +52,17 @@ const components: MDXComponents = {
     open?: boolean;
     children?: React.ReactNode;
   }) => (
-    <details open={open} className="group border-b border-black/10 pb-3">
+    <details open={open} className="group border-b border-black/10 pb-3 last:border-b-0 last:pb-0">
       {/* `flex` is what hides the native disclosure triangle: it stops the
           summary being a list-item, so there's no ::marker to suppress. */}
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 font-bold hover:opacity-60">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold hover:opacity-60">
         {title}
         <span className="transition-transform group-open:rotate-90">›</span>
       </summary>
-      <div className="flex flex-col gap-6 pt-3 pb-4">{children}</div>
+      <div className="flex flex-col gap-[1.6em] pt-5 pb-8">{children}</div>
     </details>
   ),
-  // Captioned screenshot: bold title, hairline, then the image (still
+  // Captioned screenshot: title, then the image (still
   // click-to-enlarge). On its own a <Figure> spans the column; wrap two or
   // more in <Figures> to set them side by side. For phone screenshots, put
   // `portrait` on both. An .mp4 src autoplays and loops; give it `aspect` if it
@@ -81,7 +81,7 @@ const components: MDXComponents = {
     aspect?: string;
   }) => (
     <figure className="min-w-0">
-      <figcaption className="mb-2 border-b border-black/10 pb-2 font-bold">
+      <figcaption className="mb-3 text-[0.9em] font-medium">
         {title}
       </figcaption>
       {src.endsWith(".mp4") ? (
@@ -99,18 +99,18 @@ const components: MDXComponents = {
     portrait?: boolean;
   }) => (
     <div
-      className={`grid gap-x-3 gap-y-6 ${
-        portrait ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1 sm:grid-cols-2"
+      className={`grid gap-x-5 gap-y-8 ${
+        portrait ? "grid-cols-2 sm:grid-cols-4 md:grid-cols-2" : "grid-cols-1 sm:grid-cols-2"
       }`}
     >
       {children}
     </div>
   ),
   // Grouping markers: <Intro> holds the opening narrative and <Details> the
-  // collapsible <Section>s. Both just stack in the project page's single
-  // column (src/app/WORK/[slug]/page.tsx).
+  // collapsible <Section>s. Both just stack in the project page's
+  // scrolling column (src/app/WORK/[slug]/page.tsx).
   Intro: ({ children }: { children?: React.ReactNode }) => (
-    <div className="flex flex-col gap-6">{children}</div>
+    <div className="flex flex-col gap-[1.6em]">{children}</div>
   ),
   Details: ({ children }: { children?: React.ReactNode }) => (
     <div className="flex flex-col gap-3">{children}</div>

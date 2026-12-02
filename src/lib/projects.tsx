@@ -11,6 +11,11 @@ export type LoadedProject = {
   stack?: string;
   time?: string;
   summary?: string;
+  // Project page only: the big title if it needs a set line break, the date in
+  // short form, and the opening paragraph that stays put beside the write-up.
+  heading?: string;
+  date?: string;
+  lead?: string;
   body: ReactNode;
 };
 
@@ -34,6 +39,9 @@ export async function getProjects(): Promise<LoadedProject[]> {
         stack?: string;
         time?: string;
         summary?: string;
+        heading?: string;
+        date?: string;
+        lead?: string;
       };
       return {
         slug,
@@ -44,6 +52,9 @@ export async function getProjects(): Promise<LoadedProject[]> {
         stack: metadata.stack,
         time: metadata.time,
         summary: metadata.summary,
+        heading: metadata.heading,
+        date: metadata.date ?? metadata.time,
+        lead: metadata.lead,
         body: <Body />,
       };
     })

@@ -5,53 +5,32 @@ export const metadata = {
   stack: "TypeScript, React, Python, rST/MDX, Git, GitHub",
   time: "August 2024 – Present",
   summary: "Building AI-powered tools, writing code examples, and leading docs creation at MongoDB.",
+  date: "08.24 – present",
+  lead:
+    "Although I began at MongoDB writing feature documentation, I now work on a team dedicated to building AI-powered tooling that modernizes our documentation workflow. We develop agent skills, hooks, cron jobs, and other automations that streamline how writers work and bring AI directly into the docs process. I've also spent time building React components on the Documentation Platform team to help with our docs site migration to Next.js.",
 };
 
 <Figure title="Wayfinding demo" src="/demos/mongodb-wayfinding.mp4" />
 
-<Intro>
-
-I'm an engineer and writer on a team dedicated to building AI-powered 
-tooling and automation to modernize our documentation workflow. Our team develops 
-agent skills, hooks, and new AI-supported processes that streamline how writers 
-work and bring AI directly into the docs process.
-
-Alongside this tooling work, I write documentation for new features on MongoDB's 
-core Server product. My work on the documentation team follows a docs-as-code 
-workflow: using rST/Markdown language to write documentation, versioning using Git,
-and pushing to an open-source monorepo shared across MongoDB's documentation sites, 
-where the work is reviewed by writers, engineers, and product managers before publishing.
-
-On the Server Docs team, I co-lead documentation for the Networking & Observability and 
-Workload Resilience teams, as well as for the MongoDB Shell, the MongoDB VS Code 
-extension, and the MongoDB IntelliJ extension sites.
-
-</Intro>
-
 <Details>
 
-<Section open title="AI DOCS TOOLING & AGENTIC WORKFLOWS">
+<Section open title="DOCS PLATFORM ENGINEERING">
 
-- Currently building an AI-powered documentation QA system that uses multi-agent evaluation to measure whether feature documentation actually enables accurate question answering.
-- Built agent hooks that enforce the team's Git process for Claude-based coding agents ([git process hooks](https://github.com/mongodb/docs/tree/main/.claude/hooks/docs-git-process-hooks) &
-[PR size checks](https://github.com/mongodb/docs/blob/main/.claude/hooks/pr-size-check.py))
-- Built hooks that flag and block oversized PRs, based on a self-led audit of optimal PR size to reduce reviewer bottlenecks.
-- Built a ref-anchor checker that validates anchor changes against every docs site before merge, preventing broken builds across the docs platform.
-- Developed agent skills that automatically [fix nested component errors](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-nested-components),
-  [broken external links](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-404s), and [SEO issues](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-seo)
-  across the docs.
-- Co-led an AI enablement session for 50+ docs writers and leads, the first presentation in a series of organization-wide sessions 
-  introducing AI-assisted workflows. Walked writers through AI-powered docs processes in small group activities.
+On the Docs team, we work closely with the Documentation Platform team to help
+create new features and manage engineering bugs on our documentation site. When
+our platform team decided to migrate the site to Next.js, they mentioned that
+they needed some help writing React components compatible with the new
+framework. I reached out to the team mentioning my experience in React, and they
+let me rotate on their team for a few weeks to learn their previous & new CI/CD
+pipeline and build out a few React components for the new site.
 
-</Section>
-
-<Section title="DOCS PLATFORM ENGINEERING">
-
-Work on the documentation platform team.
-
-- Built and shipped TypeScript and React components for the docs site,
-  including interactive wayfinding and inline video components.
-- Authored automated tests and contributed 2 production PRs.
+My contributions included React components for an interactive wayfinding widget
+and an inline video. The wayfinding widget is used on many of our method/command
+docs pages that have equivalent methods in all of our MongoDB drivers. Through
+the widget, the reader can click on their desired driver and be linked to the
+corresponding driver docs page. Along with building the components, I also
+authored automated tests to ensure my component contributions built and ran
+sustainably.
 
 <Figures>
 <Figure title="Wayfinding, collapsed" src="/wayfinding-collapsed.png" />
@@ -60,15 +39,72 @@ Work on the documentation platform team.
 
 </Section>
 
+<Section open title="AI DOCS TOOLING & AGENTIC WORKFLOWS">
+
+Just like engineering, documentation is rapidly changing in our increasingly
+AI-dependent industry. The docs team at MongoDB is evolving quickly, too, to keep
+up with expanding output from our engineering teams. After working as a
+technical writer on the Server docs team for around a year and a half, I now
+work full-time on Maverick, our team made up of engineers and writers dedicated
+to streamlining our docs workflows with new AI tools and processes.
+
+At the start, we were given problems to solve from writers like, "Why do I still
+have to write release notes/do quick wins/fix 404s and SEO issues by hand?"
+Later, once the docs team was mostly onboarded onto using AI, we were creating
+solutions for questions like, "We're spending too much time reviewing PRs, since
+output is so much higher now," or "Claude/Augment/Copilot keeps pushing to
+main/pushing directly to feature branches on my behalf." Now, we're at a point
+where we can really rethink some of our high-level docs processes, like
+redesigning our docs workflow through a lens of writing for *two* audiences:
+agents and humans. Given this, throughout our docs creation process, the thought
+of how an agent will be able to read our work stays at the forefront of our
+writers' minds.
+
+Here are a couple of the projects I've worked on for the Maverick team that I'm
+proud of:
+
+- An AI-powered documentation QA system that uses multi-agent evaluation to measure whether feature documentation actually enables accurate question answering.
+- Agent hooks that enforce the team's Git process for Claude-based coding agents ([git process hooks](https://github.com/mongodb/docs/tree/main/.claude/hooks/docs-git-process-hooks) &
+  [PR size checks](https://github.com/mongodb/docs/blob/main/.claude/hooks/pr-size-check.py)).
+- Hooks that flag and block oversized PRs, based on a self-led audit of optimal PR size to reduce reviewer bottlenecks.
+- A ref-anchor checker that validates anchor changes against every docs site before merge, preventing broken builds across the docs platform.
+- Agent skills that automatically [fix nested component errors](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-nested-components),
+  [broken external links](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-404s), and [SEO issues](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-seo)
+  across the docs.
+
+I have a few projects in the works that I'm particularly excited about! The main
+project I'm loving right now is a browser extension that lets our less-technical
+stakeholders review writer work directly on the staging site preview, rather
+than having to use GitHub (some stakeholders don't have GitHub accounts, or they
+simply don't have access to our repo). With my plugin, they'd be able to
+authenticate with their MongoDB credentials, then highlight text directly on the
+staging site and add comments there; those comments would then be mapped onto
+real generated comments on the GitHub PR on the corresponding text files.
+
+I'm also currently working on creating a universal process + agent skill for
+writers to be able to create programmatic + AI-powered automations to regularly
+generate reference documentation like API specs and new parameters.
+
+</Section>
+
 <Section title="PRODUCT OWNERSHIP">
 
-- Led end-to-end documentation for a year-long, cross-functional feature
-  initiative spanning 5+ engineering teams and multiple releases — covering a
-  breaking change affecting deployment availability, 2 new documentation pages,
-  and 8+ sets of code examples.
-- Led end-to-end documentation for a new MongoDB data-browsing playground
-  experience in VS Code, collaborating with product and engineering through
-  production release.
+Before moving into tooling and engineering, I co-led documentation for workload
+resilience, networking, and observability features across MongoDB Atlas and
+MongoDB's core Server product.
+
+Most notably, I led end-to-end documentation for MongoDB Atlas' Intelligent
+Workload Management, an availability system that keeps deployments responsive
+even when overloaded. Over this year-long, cross-functional initiative, I led
+documentation across multiple releases and more than five engineering teams,
+covering a breaking change that affected deployment availability. I delivered
+two new documentation pages and more than eight sets of code examples. It was a
+really difficult project, and I'm super proud of the final results.
+
+I did this work in a docs-as-code workflow, writing in rST/Markdown, versioning
+with Git, and contributing to an open-source monorepo shared across MongoDB's
+documentation sites. Writers, engineers, and product managers reviewed each
+change before publication.
 
 </Section>
 

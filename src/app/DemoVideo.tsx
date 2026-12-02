@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useGalleryOpen } from "./GalleryContext";
+import { useFloatIn } from "./useFloatIn";
 
 // A muted, looping product demo. It plays only while it's on screen (so a page
 // of them doesn't decode all at once, or download before it's needed), and
@@ -18,6 +19,8 @@ export default function DemoVideo({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const openFrom = useGalleryOpen();
+  const { ref: frame, onReady, ...float } = useFloatIn<HTMLSpanElement>();
+  const poster = src.replace(/\.mp4$/, ".jpg");
   const [playing, setPlaying] = useState(false);
   // Set once someone uses the pause button: from then on scrolling won't
   // restart the video behind their back.
@@ -41,6 +44,14 @@ export default function DemoVideo({
     return () => observer.disconnect();
   }, []);
 
+  // <video> has no event for its poster, so load it here too (same cached file)
+  // to know when there's a picture to show.
+  useEffect(() => {
+    const image = new Image();
+    image.onload = image.onerror = onReady;
+    image.src = poster;
+  }, [poster, onReady]);
+
   const toggle = () => {
     const video = ref.current;
     if (!video) return;
@@ -51,13 +62,15 @@ export default function DemoVideo({
 
   return (
     <span
-      className="group relative block w-full overflow-hidden rounded-lg"
+      ref={frame}
+      {...float}
+      className="float-in group relative block w-full overflow-hidden rounded-lg"
       style={{ aspectRatio: aspect }}
     >
       <video
         ref={ref}
         src={src}
-        poster={src.replace(/\.mp4$/, ".jpg")}
+        poster={poster}
         aria-label={alt}
         muted
         loop

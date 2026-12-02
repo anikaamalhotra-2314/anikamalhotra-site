@@ -7,7 +7,7 @@ import { hidesNav } from "./routeChrome";
 
 const PAGES = [
   { href: "/", label: "Home" },
-  { href: "/WORK", label: "Projects" },
+  { href: "/WORK", label: "Work" },
   { href: "/ART", label: "Art" },
 ];
 

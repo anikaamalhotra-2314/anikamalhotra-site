@@ -2,6 +2,7 @@
 
 import Image, { ImageProps } from "next/image";
 import { useGalleryOpen } from "./GalleryContext";
+import { useFloatIn } from "./useFloatIn";
 
 // A project screenshot that opens the shared lightbox (see GalleryContext)
 // instead of managing its own modal, so images in the same project can be
@@ -12,22 +13,27 @@ export default function ExpandableImage({
   ...props
 }: ImageProps & { portrait?: boolean }) {
   const openFrom = useGalleryOpen();
+  const { ref, onReady, ...float } = useFloatIn<HTMLSpanElement>();
   const src = typeof props.src === "string" ? props.src : "";
   const alt = typeof props.alt === "string" ? props.alt : "";
 
   return (
     <span
-      className={`project-image group relative block w-full overflow-hidden rounded-lg ${
+      ref={ref}
+      {...float}
+      className={`float-in project-image group relative block w-full overflow-hidden rounded-lg ${
         portrait ? "aspect-[393/852]" : "aspect-video"
       }`}
     >
       <Image
         fill
-        sizes="(min-width: 768px) 700px, 100vw"
+        sizes="(min-width: 768px) 60vw, 100vw"
         className="object-contain object-top cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.02]"
         data-lightbox-src={src}
         data-lightbox-alt={alt}
         onClick={(e) => openFrom(e.currentTarget)}
+        onLoad={onReady}
+        onError={onReady}
         {...props}
       />
       {/* Hint only surfaces on hover, so the gallery reads clean at rest. */}
