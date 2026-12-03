@@ -1,28 +1,43 @@
 export const metadata = {
   title: "Docs & Engineering @ MongoDB",
-  order: 3,
+  order: 2,
   role: "Associate Technical Writer",
   stack: "TypeScript, React, Python, rST/MDX, Git, GitHub",
   time: "August 2024 – Present",
   summary: "Building AI-powered tools, writing code examples, and leading docs creation at MongoDB.",
   date: "08.24 – present",
   lead:
-    "Although I began at MongoDB writing feature documentation, I now work on a team dedicated to building AI-powered tooling that modernizes our documentation workflow. We develop agent skills, hooks, cron jobs, and other automations that streamline how writers work and bring AI directly into the docs process. I've also spent time building React components on the Documentation Platform team to help with our docs site migration to Next.js.",
+    "Building AI tooling & automations for MongoDB’s documentation team, leading cross-functional feature documentation initiatives, & mentoring interns and new grads.",
 };
 
-<Figure title="Wayfinding demo" src="/demos/mongodb-wayfinding.mp4" />
+<Intro>
+
+Although I began at MongoDB writing feature documentation, my interest in being at the forefront of AI in documentation has brought me to the Maverick team, a team dedicated to building AI-powered tooling that modernizes our documentation workflow. We develop agent skills, hooks, cron jobs, and other automations that streamline how writers work and bring AI directly into the docs process.
+
+Outside of my work on the Maverick team, I am a key member of the docs org in helping teach AI fundamentals & enable all 50+ of our docs writers onto integrating AI into their everyday workflows. In this regard, I led an AI enablement 101 session for our entire docs org, teaching AI fundamentals and introducing AI usage into our docs context. Following this, I led an “Anatomy of a Skill” presentation & workshop for our docs org, introducing agent skills and educating writers on progressive disclosure & how to most effectively write an agent skill. As a technical writer and a member of our docs organization, I’m passionate about education in tech, and I’ve often looked for ways to learn about and practice pedagogy in tech. Part of my joy in being in documentation is being able to help people understand complicated, technical concepts and to bring accessibility into tech. I’ve followed this passion at my job by mentoring interns and new grads, which I’ve also found extremely fulfilling.
+
+Motivated and energized by learning, I often seek out opportunities to push myself out of my comfort zone for the sake of gaining a new skill or experience in a new technology. It was this instinct that resulted in my joining of the Maverick team; this instinct also inspired me to ask for permission to help out on our Documentation Platform team when they were migrating our docs site to Next.js. I had always been interested in their team, so I was excited to be able to join their meetings, learn about their workflow, and actually build some React components myself.
+
+During my time writing feature docs on the Server team, one of my favorite parts of the job was how closely I got to collaborate with engineers, product managers, product designers, technical services, and even marketing. I was both constantly meeting new people and regularly meeting with the same product manager or engineers each week; I found it so wonderful to be able to see all of the different sides of our business and learn about so many different roles. My favorite moments were when I got to actually collaborate on projects with other writers *and* with stakeholders in different positions (especially in-person). These collaborations were the most energizing moments of my job.
+
+Although my title is “Associate Technical Writer,” I have often found myself seeking out diverse, technical, and interesting problems to solve. I love writing, but I also deeply love coding – trying, failing quickly, and trying again. When I find myself in this type of cycle in my job, I find myself happiest. I like to think of myself as both an engineer and a writer, and I have always and will always love both.
+
+</Intro>
 
 <Details>
 
 <Section open title="DOCS PLATFORM ENGINEERING">
+
+<Figure title="Wayfinding demo" src="/demos/mongodb-wayfinding.mp4" />
 
 On the Docs team, we work closely with the Documentation Platform team to help
 create new features and manage engineering bugs on our documentation site. When
 our platform team decided to migrate the site to Next.js, they mentioned that
 they needed some help writing React components compatible with the new
 framework. I reached out to the team mentioning my experience in React, and they
-let me rotate on their team for a few weeks to learn their previous & new CI/CD
-pipeline and build out a few React components for the new site.
+let me rotate on their team for a few weeks. I learned how their CI/CD pipeline
+built and deployed the site, both before and after the migration, and built out
+a few React components for the new site.
 
 My contributions included React components for an interactive wayfinding widget
 and an inline video. The wayfinding widget is used on many of our method/command
@@ -60,13 +75,18 @@ agents and humans. Given this, throughout our docs creation process, the thought
 of how an agent will be able to read our work stays at the forefront of our
 writers' minds.
 
+A lot of this is really developer experience work. Our writers work the way
+engineers do, in Git, GitHub PRs, and CI, and now alongside coding agents, so
+Maverick builds the internal tooling, hooks, CI checks, and scheduled jobs that
+make that workflow faster and safer for 50+ people.
+
 Here are a couple of the projects I've worked on for the Maverick team that I'm
 proud of:
 
 - An AI-powered documentation QA system that uses multi-agent evaluation to measure whether feature documentation actually enables accurate question answering.
 - Agent hooks that enforce the team's Git process for Claude-based coding agents ([git process hooks](https://github.com/mongodb/docs/tree/main/.claude/hooks/docs-git-process-hooks) &
   [PR size checks](https://github.com/mongodb/docs/blob/main/.claude/hooks/pr-size-check.py)).
-- Hooks that flag and block oversized PRs, based on a self-led audit of optimal PR size to reduce reviewer bottlenecks.
+- Hooks that flag and block oversized PRs. I based them on my own audit of optimal PR size, which I ran to cut down the review bottleneck that came with writers' higher AI-assisted output.
 - A ref-anchor checker that validates anchor changes against every docs site before merge, preventing broken builds across the docs platform.
 - Agent skills that automatically [fix nested component errors](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-nested-components),
   [broken external links](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-404s), and [SEO issues](https://github.com/mongodb/docs/tree/main/.claude/skills/fix-seo)
@@ -87,7 +107,7 @@ generate reference documentation like API specs and new parameters.
 
 </Section>
 
-<Section title="PRODUCT OWNERSHIP">
+<Section open title="PRODUCT OWNERSHIP">
 
 Before moving into tooling and engineering, I co-led documentation for workload
 resilience, networking, and observability features across MongoDB Atlas and

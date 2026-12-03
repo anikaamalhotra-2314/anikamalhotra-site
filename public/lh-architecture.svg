@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>LISTENINGHOURS architecture</title>
+  <desc>A React + TypeScript browser client talks to a Spring Boot backend over REST and over STOMP on a WebSocket. The backend stores rooms, participants and messages in MongoDB Atlas and exchanges OAuth tokens with Spotify. The browser plays music through Spotify's Web Playback SDK and searches Spotify directly, and the host's camera and mic go over WebRTC through LiveKit.</desc>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#222"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="#f1f2ec"/>
+
+  <!-- Browser -->
+  <rect x="40" y="130" width="330" height="460" rx="14" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="62" y="168" font-size="23" font-weight="700" fill="#222">Browser</text>
+  <text x="348" y="168" font-size="17" fill="#666" text-anchor="end">React + TypeScript</text>
+  <g font-size="17" fill="#555">
+    <rect x="58" y="186" width="294" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="76" y="221" font-size="20" font-weight="600" fill="#222">Room pages</text>
+    <text x="76" y="250">setup · waiting room · recap</text>
+    <rect x="58" y="284" width="294" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="76" y="319" font-size="20" font-weight="600" fill="#222">STOMP client</text>
+    <text x="76" y="348">sends controls, gets sync</text>
+    <rect x="58" y="382" width="294" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="76" y="417" font-size="20" font-weight="600" fill="#222">Synced playback</text>
+    <text x="76" y="446">clock offset + drift fix</text>
+    <rect x="58" y="480" width="294" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="76" y="515" font-size="20" font-weight="600" fill="#222">Spotify SDK + LiveKit</text>
+    <text x="76" y="544">the music, the host's cam + mic</text>
+  </g>
+
+  <!-- Spring Boot -->
+  <rect x="520" y="130" width="350" height="460" rx="14" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="542" y="168" font-size="23" font-weight="700" fill="#222">Spring Boot</text>
+  <text x="848" y="168" font-size="17" fill="#666" text-anchor="end">Java</text>
+  <g font-size="17" fill="#555">
+    <rect x="538" y="186" width="314" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="556" y="221" font-size="20" font-weight="600" fill="#222">REST controllers</text>
+    <text x="556" y="250">rooms · auth · chat · time</text>
+    <rect x="538" y="284" width="314" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="556" y="319" font-size="20" font-weight="600" fill="#222">STOMP broker (/ws)</text>
+    <text x="556" y="348">/app in → /topic out</text>
+    <rect x="538" y="382" width="314" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="556" y="417" font-size="20" font-weight="600" fill="#222">RoomAccessInterceptor</text>
+    <text x="556" y="446">checks every STOMP frame</text>
+    <rect x="538" y="480" width="314" height="86" rx="9" fill="#fbfbf8" stroke="#222" stroke-opacity=".35"/>
+    <text x="556" y="515" font-size="20" font-weight="600" fill="#222">Services + cleanup job</text>
+    <text x="556" y="544">room, playback, chat, tokens</text>
+  </g>
+
+  <!-- External services (dashed: not mine) -->
+  <g font-size="17" fill="#555">
+    <rect x="1010" y="130" width="230" height="136" rx="14" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="1030" y="170" font-size="22" font-weight="700" fill="#222">Spotify</text>
+    <text x="1030" y="204">OAuth · Web API</text>
+    <text x="1030" y="230">Web Playback SDK</text>
+
+    <rect x="1010" y="292" width="230" height="136" rx="14" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="1030" y="332" font-size="22" font-weight="700" fill="#222">MongoDB Atlas</text>
+    <text x="1030" y="366">rooms · participants</text>
+    <text x="1030" y="392">chat messages</text>
+
+    <rect x="1010" y="454" width="230" height="136" rx="14" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="1030" y="494" font-size="22" font-weight="700" fill="#222">LiveKit</text>
+    <text x="1030" y="528">WebRTC cam + mic</text>
+    <text x="1030" y="554">host publishes only</text>
+  </g>
+
+  <!-- Connections -->
+  <g stroke="#222" stroke-width="2" fill="none">
+    <!-- browser ⇄ backend -->
+    <path d="M374 250H516" marker-start="url(#head)" marker-end="url(#head)"/>
+    <path d="M374 420H516" marker-start="url(#head)" marker-end="url(#head)"/>
+    <!-- backend → Spotify, backend ⇄ MongoDB -->
+    <path d="M874 198H1006" marker-end="url(#head)"/>
+    <path d="M874 360H1006" marker-start="url(#head)" marker-end="url(#head)"/>
+    <!-- browser ⇄ Spotify, over the top -->
+    <path d="M205 126V62H1125V126" marker-start="url(#head)" marker-end="url(#head)"/>
+    <!-- browser ⇄ LiveKit, underneath -->
+    <path d="M205 594V650H1125V594" marker-start="url(#head)" marker-end="url(#head)"/>
+  </g>
+  <g font-size="17" fill="#222" text-anchor="middle">
+    <text x="445" y="238">HTTPS REST</text>
+    <text x="445" y="408">STOMP / WS</text>
+    <text x="940" y="186">OAuth tokens</text>
+    <text x="940" y="348">Spring Data</text>
+    <rect x="390" y="46" width="550" height="30" fill="#f1f2ec"/>
+    <text x="665" y="68">music plays via the Playback SDK · search hits Spotify directly</text>
+    <rect x="400" y="634" width="530" height="30" fill="#f1f2ec"/>
+    <text x="665" y="656">host's camera + mic over WebRTC, straight to LiveKit</text>
+  </g>
+</svg>

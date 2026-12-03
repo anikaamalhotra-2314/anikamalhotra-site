@@ -32,11 +32,11 @@ export default async function SceneLayout({
           of lines (9 here), so recheck the width if the wording changes. */}
       <div className="relative mt-14 md:my-auto">
         <p className="pointer-events-auto max-w-[20rem] text-[0.9rem] font-normal leading-[1.15]">
-          I’m an engineer in NYC; I love the art of building apps and designing
+          I’m an engineer in NYC; I love the art of building full-stack apps and designing
           thoughtful &amp; beautiful interfaces and experiences. I’m interested
           in making space for art &amp; creativity in tech, learning by doing,
           and staying grounded through a growth mindset. At MongoDB, I
-          engineer AI agent tooling and automations for our documentation team.
+          engineer AI developer tooling and automations for our documentation team.
           I graduated from Barnard College of Columbia University with a degree
           in Computer Science.
         </p>

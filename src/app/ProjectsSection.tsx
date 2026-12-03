@@ -20,18 +20,18 @@ export const GRID_PROJECTS: GridProject[] = [
       "building a live listening party platform for artists and fans. main tech: java, spring boot, mongodb, websocket/stomp, react, typescript.",
   },
   {
-    id: "pillbox",
-    number: "02",
-    icon: { src: "/pill-icon.png", alt: "pixel-art pill" },
-    description:
-      "designing and building a medication tracker that turns taking your doses on time into a pixel-art home.",
-  },
-  {
     id: "mongodb-docs",
-    number: "03",
+    number: "02",
     icon: { src: "/leaf-Photoroom.png", alt: "leaf" },
     description:
       "building ai-powered tools, writing code examples, and leading docs creation at mongodb. main tech: typescript, python, rst/mdx, git/github.",
+  },
+  {
+    id: "pillbox",
+    number: "03",
+    icon: { src: "/pill-icon.png", alt: "pixel-art pill" },
+    description:
+      "designing and building a medication tracker that turns taking your doses on time into a pixel-art home.",
   },
   {
     id: "vino",

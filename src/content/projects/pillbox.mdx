@@ -1,6 +1,6 @@
 export const metadata = {
   title: "pillbox",
-  order: 2,
+  order: 3,
   role: "Designer & Developer",
   stack: "React Native, Expo, TypeScript, Zustand, Jest, Figma",
   time: "September 2026 – Present",
@@ -61,7 +61,7 @@ later never costs you any.
 
 </Section>
 
-<Section title="Reminders">
+<Section open title="Reminders">
 
 Repeating notifications can't skip a single day, so a dose you took early would
 still ring. Instead, the iOS version plans a one-time reminder for every unlogged dose
@@ -71,7 +71,7 @@ soonest 64 win. The planning logic is unit-tested; testing on a device is next.
 
 </Section>
 
-<Section title="Engineering">
+<Section open title="Engineering">
 
 - The rules for schedules, dose status, coins, and reminders are plain TypeScript with no React, covered by unit tests. The full suite has 256 tests.
 - Data stays on the device. Saved data is validated when it loads, and anything invalid is backed up rather than silently lost.

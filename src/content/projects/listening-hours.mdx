@@ -18,7 +18,7 @@ export const metadata = {
 LISTENINGHOURS came both from my nostalgia for the college radio show I hosted 
 with my best friend (shoutout [wbar](https://wbar.org/)) and from my hope to bring back some reverence for listening 
 to music, whether that be through full albums, beginning to end, or curated 
-playlists.  I also was looking for experience with building RESTful APIs and 
+playlists. I also was looking for experience with building RESTful APIs and 
 practice with Java for backend programming, and this was the perfect project. 
 
 I wanted the site to function as both a space for artists to be able to connect 
@@ -37,8 +37,9 @@ user is a host, the app first brings the user to a Spotify login page, which I
 implemented through Spotify OAuth. The app requires a Spotify premium account, 
 since the web player streams directly through the user’s Spotify account. Spotify 
 OAuth flow runs through a service that holds the client secret server side, which 
-ensures the the users Spotify credentials + access/refresh tokens are kept out of 
-the browser and only exist on their session. 
+keeps the client secret and the user’s refresh token out of the browser entirely; 
+they only exist on the user’s server-side session. The browser only ever gets a 
+short-lived access token, which the Web Playback SDK needs to play music. 
 
 <Figure title="Host Spotify OAuth flow" src="/demos/lh-host.mp4" />
 
@@ -46,12 +47,12 @@ The app then brings them to the room creation page. To create a listening party,
 the host fills out a 3-step form with room details, the tracklist, room access, 
 and chat settings. The room can be either started immediately or scheduled to start 
 at a later date or time. The host creates the tracklist through a search form built 
-through Spotify’s search API and can drag to reorder tracks.  They decide the 
+through Spotify’s search API and can drag to reorder tracks. They decide the 
 capacity of the room and one of four chat modes (open chat, reactions-only, Q&A, 
 or off), which both get saved on the room and read by every client to decide what 
 the chat sidebar shows.
 
-Once the host creates the room, they get access to a link that they they can share 
+Once the host creates the room, they get access to a link that they can share 
 with listeners. 
 
 <Figure title="Host room creation flow" src="/demos/lh-host-room.mp4" />
@@ -63,7 +64,7 @@ code, they must also log into their Spotify premium account through Spotify OAut
 before accessing the invite page. If the room is scheduled for a later time, the 
 invite page displays a waiting room with a countdown, spots left, and the tracklist 
 (which can be hidden, if the host wants). Otherwise, listeners are taken directly 
-to the listening  party and can start listening to the host’s tracks. 
+to the listening party and can start listening to the host’s tracks. 
 
 <Figure title="Listener join flow & countdown waiting room" src="/demos/lh-listener-join.mp4" />
 
@@ -71,19 +72,93 @@ In the room, the host controls the playback and track order, can skip ahead, pau
 or rewind the current track, and can stream both video and audio to give commentary 
 or background on any of the tracks. 
 
-{/* TODO: listener view of host streaming audio + video */}
+On the listener’s side, the host appears above the chat as soon as they turn on 
+their camera or mic: a live video tile with a “● live” badge, or, when it’s audio 
+only, their Spotify profile picture with an animated sound wave beside their name 
+while they talk. Browsers block audio until you interact with the page, so a single 
+“tap to hear” button starts both the music and the host’s voice at once. Listeners 
+can’t hear or see the host until the room opens, so the waiting room stays a 
+waiting room.
 
 Once a party ends, the room link changes to point to a recap screen displaying the 
 total time listened in the room, the host's closing note, and the full setlist 
 linking back out to Spotify. After a room ends, the link stays active for around 
-for a day before cleanup deletes them. This ensures that an old invite link will 
+a day before cleanup deletes the room. This ensures that an old invite link will 
 still resolve to something true instead of a plain 404.
 
 <Figure title="Listener recap page" src="/demos/lh-listener-recap.mp4" />
 
 </Section>
 
-<Section title="Keeping playback in sync">
+<Section open title="Architecture & API design">
+
+<Figure title="Architecture" src="/lh-architecture.svg" />
+
+The React frontend and the Spring Boot backend talk in two ways. Anything where the 
+person who did it needs an answer back, like creating a room, joining one, or sending 
+a chat message, is a plain REST call, so the caller gets either the saved result or a 
+clear reason it was refused (for example, “Chat is off for this party”). Anything 
+everyone in the room needs to see at the same moment, like playback, new chat 
+messages, or the host leaving, is pushed over a single STOMP-over-WebSocket 
+connection. No endpoint takes a user id from the client: every request reads who you 
+are from the server-side session that Spotify login created, so a listener can’t 
+claim to be the host.
+
+### REST
+
+**Rooms**
+
+- `POST /api/rooms`: create a party (name, cover, setlist, start time, capacity, chat mode)
+- `GET /api/rooms/{id}/preview`: what the invite page shows; works before you log in
+- `POST /api/rooms/{id}/join`: join as a listener
+- `GET /api/rooms/{id}`: everything the party page needs
+- `GET /api/rooms/{id}/cover`: the cover image, cached by the browser for a day since it never changes
+
+**Host controls** (each one checks that you’re the host)
+
+- `PUT /api/rooms/{id}/tracks`: replace the setlist mid-party
+- `PUT /api/rooms/{id}/tracklist-hidden`: hide or show the setlist
+- `POST /api/rooms/{id}/open`: open the doors at showtime
+- `POST /api/rooms/{id}/end`: end the party, with an optional closing note
+
+**Chat, live video, auth, and time**
+
+- `POST /api/rooms/{id}/messages`: send a message, reaction, question, or answer
+- `GET /api/rooms/{id}/messages`: the last 100 messages you’re allowed to see, for (re)loading the room
+- `GET /api/rooms/{id}/livekit`: a LiveKit join token scoped to your role
+- `GET /api/auth/login`, `/callback`, `/me`, `/token`: the Spotify OAuth flow
+- `GET /api/time`: the server’s clock, for syncing playback
+
+### WebSocket (STOMP)
+
+The browser opens one connection to `/ws`. The host sends playback controls to 
+`/app/rooms/{id}/control`, and everyone subscribes to the room’s topics:
+
+- `/topic/rooms/{id}/sync`: `{ trackUri, positionMs, playing, serverTimeMs }`
+- `/topic/rooms/{id}/chat`: new messages as they’re saved
+- `/topic/rooms/{id}/status`: `{ hostAway, ended, opened }`
+- `/topic/rooms/{id}/questions`: listeners’ unanswered Q&A questions, host only
+
+A control message is just `{ action: PLAY | PAUSE | SEEK, trackUri?, positionMs? }`. 
+On pause, the host doesn’t send a position; the server works it out itself, so one 
+host’s laggy connection can’t throw off everyone else. Someone joining mid-song 
+subscribes to `/app/rooms/{id}/state`, which answers once with the current sync 
+message, so they catch up without waiting for the host to press anything.
+
+### Locking down the socket
+
+Spring’s simple message broker relays anything a client sends to a `/topic` straight 
+to every subscriber. That means that, out of the box, a listener could fake a sync 
+message from the browser console and control everyone’s playback. To prevent this, I 
+wrote a `RoomAccessInterceptor` that checks every STOMP frame before Spring acts on it: 
+you have to be logged in to connect, clients can only send to `/app` (never directly 
+to a `/topic`), you can only subscribe to rooms you’ve joined, and only the host can 
+subscribe to the questions topic. It has its own tests, alongside the ones for the 
+room, playback, chat, auth, and LiveKit token services (47 backend tests in total).
+
+</Section>
+
+<Section open title="Keeping playback in sync">
 
 A Spring WebSocket/STOMP channel carries three message types: control (host
 to server - play, pause, skip), sync (server to everyone - track, position,
@@ -98,7 +173,7 @@ open after a server restart.
 
 </Section>
 
-<Section title="Chat, reactions, and live audio and video">
+<Section open title="Chat, reactions, and live audio and video">
 
 Chat, reactions, and Q&A all run through one endpoint that branches on the
 room's chat mode. A reaction is just a message matched against a fixed emoji
@@ -115,7 +190,7 @@ listeners don’t just hear a jumble of music + commentary.
 
 </Section>
 
-<Section title="Backend & data model">
+<Section open title="Backend & data model">
 
 The backend for LISTENINGHOURS is Spring Boot over MongoDB Atlas. 
 One listening room is one document, with fields for current track, position, 
@@ -130,7 +205,7 @@ the room membership, playback control, chat permissions, token scoping.
 
 </Section>
 
-<Section title="Design choices">
+<Section open title="Design choices">
 
 When going to design the UI & UX of the app, I knew I wanted a minimalist aesthetic 
 and a dark background, both to match Spotify’s own dark, music-first interface, and 
@@ -150,7 +225,7 @@ every live concert or music event that I’ve attended are those exciting few mi
 before the artist arrives on stage when the lights are low, maybe some of the 
 musicians have entered the stage, and we, as the audience, are holding our breaths, 
 or, probably, screaming in excitement. I added a countdown to the waiting room to 
-try to to evoke something similar to that feeling. 
+try to evoke something similar to that feeling. 
 
 I really wanted this app to feel like something artists and listeners alike would 
 want to use. I think the aspect of the live video feed is really cool as a fan to 
