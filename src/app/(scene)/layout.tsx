@@ -27,14 +27,18 @@ export default async function SceneLayout({
     >
       {/* This layer ignores the pointer (see ProjectScene.tsx) so the icons
           under it can be reached; text and links opt back in. */}
-      {/* SelectedWorks is placed against this row, level with the bio. */}
+      {/* SelectedWorks is placed against this row, level with the bio. Its
+          rows only sit on the bio's lines when the bio runs to an odd number
+          of lines (9 here), so recheck the width if the wording changes. */}
       <div className="relative mt-14 md:my-auto">
-        <p className="pointer-events-auto max-w-[19rem] text-[0.9rem] font-normal leading-[1.15]">
-          I am an engineer in NYC. I build apps and design interfaces. I like
-          learning new technologies and crafting thoughtful microinteractions. At
-          MongoDB, I engineer AI agent tooling and automations for our
-          documentation team. I graduated from Barnard College of Columbia
-          University with a degree in Computer Science.
+        <p className="pointer-events-auto max-w-[20rem] text-[0.9rem] font-normal leading-[1.15]">
+          I’m an engineer in NYC; I love the art of building apps and designing
+          thoughtful &amp; beautiful interfaces and experiences. I’m interested
+          in making space for art &amp; creativity in tech, learning by doing,
+          and staying grounded through a growth mindset. At MongoDB, I
+          engineer AI agent tooling and automations for our documentation team.
+          I graduated from Barnard College of Columbia University with a degree
+          in Computer Science.
         </p>
 
         <SelectedWorks />

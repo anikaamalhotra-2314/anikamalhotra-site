@@ -14,8 +14,9 @@ const SELECTED = [
 ];
 
 // On wide screens this spans the bio's height beside it (see (scene)/layout.tsx)
-// and shares its type size and line height, so their lines match up: the bio's 7
-// lines leave a blank line either side of the list. The smaller text sits in
+// and shares its type size and line height, so their lines match up as long as
+// the bio runs to an odd number of lines (9 leaves two blank lines either side
+// of the list). The smaller text sits in
 // spans so it keeps that line height's baseline.
 // Links opt back into the pointer, which the layer around this ignores
 // (ProjectScene.tsx).
